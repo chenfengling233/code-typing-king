@@ -1,4 +1,4 @@
-#include "app.h"
+﻿#include "app.h"
 #include <fstream>
 #include "base64.h"
 #include "dpi.h"
@@ -180,17 +180,17 @@ bool App::init(HWND hwnd) {
         std::ifstream tf("theme.txt");
         int th = 0, cu = 0;
         if (tf >> th >> cu) {
-            theme_ = std::max(0, std::min(3, th));
+            theme_ = std::max(0, std::min(4, th));
             cursor_ = std::max(0, std::min(2, cu));
         }
     }
-    ShowCursor(FALSE);
+    // ShowCursor(FALSE);
     startServerIfNeeded();
     return true;
 }
 
 void App::shutdown() {
-    ShowCursor(TRUE);
+    // ShowCursor(TRUE);
     if (serverStarted_) stopServer();
     if (lobbyServerStarted_ && lobbyPi_.hProcess) {
         TerminateProcess(lobbyPi_.hProcess, 0);
@@ -204,7 +204,7 @@ void App::shutdown() {
 
 void App::startServerIfNeeded() {
     if (net_.connectTo("127.0.0.1", 3210)) {
-        status_ = "已连接 Python 主机 :3210";
+        status_ = "已连接主机 :3210";
         return;
     }
     wchar_t exe[MAX_PATH];
@@ -229,19 +229,19 @@ void App::startServerIfNeeded() {
     if (CreateProcessW(py.c_str(), mutableCmd.data(), nullptr, nullptr, FALSE,
                        CREATE_NO_WINDOW, nullptr, dir.c_str(), &si, &serverPi_)) {
         serverStarted_ = true;
-        status_ = "正在启动 Python 主机…";
+        status_ = "正在启动主机…";
     } else {
-        status_ = "无法启动 Python 主机";
+        status_ = "无法启动主机";
         return;
     }
     for (int i = 0; i < 30; i++) {
         Sleep(100);
         if (net_.connectTo("127.0.0.1", 3210)) {
-            status_ = "已连接 Python 主机 :3210";
+            status_ = "已连接主机 :3210";
             return;
         }
     }
-    status_ = "连接 Python 主机失败";
+    status_ = "连接主机失败";
 }
 
 void App::stopServer() {
@@ -256,7 +256,7 @@ void App::stopServer() {
 
 void App::connectToHost() {
     if (!net_.connected()) {
-        if (net_.connectTo("127.0.0.1", 3210)) status_ = "已连接 Python 主机 :3210";
+        if (net_.connectTo("127.0.0.1", 3210)) status_ = "已连接主机 :3210";
     }
 }
 
@@ -494,7 +494,7 @@ void App::handleLine(const std::string& line) {
     if (p.empty()) return;
     const std::string& t = p[0];
     if (t == "HELLO") {
-        status_ = "已连接 Python 主机 :3210";
+        status_ = "已连接主机 :3210";
     } else if (t == "RACE_START" && p.size() >= 6) {
         lastMode_ = p[1];
         screen_ = Screen::Race;
@@ -848,7 +848,7 @@ void App::menuClick(float x, float y) {
 
 void App::startSetup() {
     if (!net_.connected()) {
-        status_ = "未连接 Python 主机";
+        status_ = "未连接主机";
         return;
     }
     bool practice = setupMode_ == "endless" && setupPractice_;
@@ -1241,6 +1241,7 @@ D2D1_COLOR_F App::themeBg() const {
         case 1: return C(0.035f, 0.020f, 0.055f);
         case 2: return C(0.020f, 0.045f, 0.030f);
         case 3: return C(0.055f, 0.040f, 0.020f);
+        case 4: return C(0.0f, 0.0f, 0.0f);
         default: return C(0.020f, 0.030f, 0.050f);
     }
 }
@@ -1273,14 +1274,15 @@ void App::drawTheme() {
     float w = r_.width();
     r_.text(L"外观 / APPEARANCE", 60, 64, w - 120, 52, r_.h1(), TEXT);
     r_.text(L"迷你自定义：背景、界面强调色、软件内鼠标指针", 62, 126, w - 124, 28, r_.small(), MUTED);
-    const wchar_t* names[4] = {L"深海蓝", L"暗紫", L"墨绿", L"暖棕"};
-    D2D1_COLOR_F colors[4] = {C(0.02f, 0.03f, 0.05f), C(0.035f, 0.02f, 0.055f),
-                              C(0.02f, 0.045f, 0.03f), C(0.055f, 0.04f, 0.02f)};
-    for (int i = 0; i < 4; i++) {
-        float x = 60 + i * 180, y = 200;
-        bgRects_[i][0] = x; bgRects_[i][1] = y; bgRects_[i][2] = 150; bgRects_[i][3] = 82;
-        r_.roundRect(x, y, 150, 82, 10, colors[i], theme_ == i ? themeAccent() : LINE);
-        r_.text(names[i], x, y, 150, 82, r_.small(), TEXT,
+    const wchar_t* names[5] = {L"深海蓝", L"暗紫", L"墨绿", L"暖棕", L"纯黑"};
+    D2D1_COLOR_F colors[5] = {C(0.02f, 0.03f, 0.05f), C(0.035f, 0.02f, 0.055f),
+                              C(0.02f, 0.045f, 0.03f), C(0.055f, 0.04f, 0.02f),
+                              C(0.0f, 0.0f, 0.0f)};
+    for (int i = 0; i < 5; i++) {
+        float x = 60 + i * 150, y = 200;
+        bgRects_[i][0] = x; bgRects_[i][1] = y; bgRects_[i][2] = 138; bgRects_[i][3] = 82;
+        r_.roundRect(x, y, 138, 82, 10, colors[i], theme_ == i ? themeAccent() : LINE);
+        r_.text(names[i], x, y, 138, 82, r_.small(), i == 4 ? CYAN : TEXT,
                 DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
     }
     r_.text(L"鼠标指针", 60, 320, 200, 28, r_.ui(), CYAN);
@@ -1297,7 +1299,7 @@ void App::drawTheme() {
 }
 
 void App::themeClick(float x, float y) {
-    for (int i = 0; i < 4; i++) {
+    for (int i = 0; i < 5; i++) {
         if (x >= bgRects_[i][0] && x <= bgRects_[i][0] + bgRects_[i][2] &&
             y >= bgRects_[i][1] && y <= bgRects_[i][1] + bgRects_[i][3]) {
             theme_ = i;
@@ -1411,7 +1413,7 @@ void App::drawMenu() {
         {"music", T(L"本地音乐", L"Local music", L"ローカル音楽", L"로컬 음악", L"Música local", L"Musique locale"),
          T(L"选择本地音频播放", L"Play local audio", L"ローカル音声を再生", L"로컬 오디오 재생", L"Reproducir audio local", L"Lire un audio local"), LIME},
         {"exit", T(L"退出游戏", L"Exit", L"終了", L"종료", L"Salir", L"Quitter"),
-         T(L"关闭游戏与 Python 主机", L"Close game and Python host", L"ゲームと Python ホストを終了",
+         T(L"关闭游戏", L"Close game and Python host", L"ゲームと Python ホストを終了",
            L"게임과 Python 호스트 종료", L"Cerrar el juego y el host Python", L"Fermer le jeu et l’hôte Python"), DIM},
     };
     for (int i = 0; i < 5; i++) {
@@ -2097,5 +2099,6 @@ void App::drawResults() {
 }
 
 } // namespace cr
+
 
 

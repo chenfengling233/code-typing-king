@@ -193,7 +193,7 @@ private:
     int uiLang_ = 0;
     int theme_ = 0;
     int cursor_ = 0;
-    float bgRects_[4][4] = {};
+    float bgRects_[5][4] = {};
     float btnTheme_[4] = {0, 0, 0, 0};
     float uiLangRects_[6][4] = {};
     float btnLang_[4] = {0, 0, 0, 0};

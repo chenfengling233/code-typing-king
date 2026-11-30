@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Code Rush DX LAN lobby (race rooms, multi-client).
+"""LAN lobby (race rooms, multi-client).
 
 Protocol is line based; text fields use base64. This server deliberately keeps
 the lobby focused on race rooms: the native quick-play modes still use server.py.
