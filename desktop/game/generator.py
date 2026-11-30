@@ -21,12 +21,14 @@ def _title(rng):
     return rng.choice(["Build", "Signal", "Packet", "Query", "Loop", "Cache", "Trace", "Deploy"])
 
 
-def generate(lang: str):
+def generate(lang: str, diff: str = "medium"):
     """Return (title, code, actual_language)."""
     actual = lang if lang in LANGUAGE_IDS else random.choice(LANGUAGE_IDS)
     rng = random.Random()
+    diff = diff if diff in ("easy", "medium", "hard") else "medium"
     title = _title(rng)
-    a, b, c = _num(rng), _num(rng), _num(rng)
+    lo, hi = (1, 9) if diff == "easy" else ((10, 99) if diff == "hard" else (3, 48))
+    a, b, c = rng.randint(lo, hi), rng.randint(lo, hi), rng.randint(lo, hi)
     name = _ident(rng)
     port = rng.choice([21, 22, 80, 443])
     if actual == "js":
@@ -35,6 +37,8 @@ def generate(lang: str):
             "const %sDoubled = %s.map(n => n * %d);\n"
             "console.log(%sDoubled.join(', '));\n"
         ) % (name, a, b, c, name, name, rng.randint(2, 5), name)
+        if diff == "hard":
+            text += "console.log(%s.length);\n" % name
     elif actual == "python":
         text = (
             "def total(values):\n"
@@ -87,6 +91,8 @@ def generate(lang: str):
             "  border-radius: %dpx;\n"
             "}\n"
         ) % (name, rng.randint(4, 18), rng.randint(8, 24), rng.randint(4, 16))
+        if diff == "hard":
+            text += ".%s:hover { opacity: 0.8; }\n" % name
     elif actual == "html":
         text = (
             "<!doctype html>\n"

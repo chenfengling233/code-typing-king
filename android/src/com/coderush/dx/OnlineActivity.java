@@ -228,28 +228,34 @@ public class OnlineActivity extends Activity {
     }
 
     private void startLocalHost() {
-        try {
-            if (localServer == null || !localServer.isRunning()) {
-                localServer = new LocalLobbyServer(new LocalLobbyServer.Listener() {
-                    @Override public void onInfo(final String text) {
-                        runOnUiThread(new Runnable() {
-                            @Override public void run() {
-                                if (status != null) status.setText(text);
+        final String entered = nameInput != null ? nameInput.getText().toString().trim() : "";
+        new Thread(new Runnable() {
+            @Override public void run() {
+                try {
+                    if (localServer == null || !localServer.isRunning()) {
+                        localServer = new LocalLobbyServer(new LocalLobbyServer.Listener() {
+                            @Override public void onInfo(final String text) {
+                                runOnUiThread(new Runnable() {
+                                    @Override public void run() {
+                                        if (status != null) status.setText(text);
+                                    }
+                                });
                             }
                         });
+                        localServer.start();
                     }
-                });
-                localServer.start();
+                    host = "127.0.0.1";
+                    playerName = entered.length() == 0 ? "手机玩家" : entered;
+                    runOnUiThread(new Runnable() {
+                        @Override public void run() { connect(); }
+                    });
+                } catch (final Exception e) {
+                    runOnUiThread(new Runnable() {
+                        @Override public void run() { toast("本机开房失败：端口 3211 可能被占用"); }
+                    });
+                }
             }
-            host = "127.0.0.1";
-            if (nameInput != null) {
-                playerName = nameInput.getText().toString().trim();
-                if (playerName.length() == 0) playerName = "手机玩家";
-            }
-            connect();
-        } catch (Exception e) {
-            toast("本机开房失败：端口 3211 可能被占用");
-        }
+        }, "local-lobby-start").start();
     }
 
     private void connect() {

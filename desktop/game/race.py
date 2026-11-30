@@ -36,10 +36,11 @@ MODE_TITLES = {
 
 
 class RaceGame:
-    def __init__(self, mode: str, lang: str = "mixed"):
+    def __init__(self, mode: str, lang: str = "mixed", diff: str = "medium"):
         self.mode = mode if mode in MODE_TITLES else "endless"
         self.lang = lang if lang in LANG_LABELS else "mixed"
-        self.title, self.text, self.text_lang = generate(self.lang)
+        self.diff = diff if diff in ("easy", "medium", "hard") else "medium"
+        self.title, self.text, self.text_lang = generate(self.lang, self.diff)
         self.lang_label = LANG_LABELS.get(self.text_lang, "混合")
         self.started = time.monotonic()
         self.duration = 180.0 if self.mode in ("timed", "racebot") else 0.0
@@ -59,7 +60,8 @@ class RaceGame:
         self.ai_finish = 0.0
         self.ai_wpm = 0
         if self.mode in ("racebot", "practice"):
-            self.ai_wpm = random.choice([45, 55, 65]) if self.mode == "practice" else random.choice([45, 55, 65])
+            base = {"easy": [24, 32, 40], "medium": [45, 55, 65], "hard": [70, 82, 95]}[self.diff]
+            self.ai_wpm = random.choice(base)
             self.ai_next = self.started + random.uniform(0.1, 0.3)
             self.ai_base = 60.0 / max(1, self.ai_wpm * 5)
             self.ai_typo = 0.09

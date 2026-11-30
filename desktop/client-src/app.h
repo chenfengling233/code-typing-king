@@ -194,6 +194,7 @@ private:
     int theme_ = 0;
     int cursor_ = 0;
     float bgRects_[5][4] = {};
+    float diffRects_[3][4] = {};
     float btnTheme_[4] = {0, 0, 0, 0};
     float uiLangRects_[6][4] = {};
     float btnLang_[4] = {0, 0, 0, 0};
@@ -257,9 +258,11 @@ private:
     MusicPlayer music_;
     std::string lastMode_ = "endless";
     std::string lastLang_ = "mixed";
+    std::string lastDiff_ = "medium";
     bool lastPractice_ = false;
     std::string setupMode_ = "endless";
     std::string setupLang_ = "mixed";
+    std::string setupDiff_ = "medium";
     bool setupPractice_ = false;
     std::string pendingMode_ = "endless";
     bool pendingPractice_ = false;

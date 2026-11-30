@@ -43,6 +43,7 @@ class Session:
         self.buf = b""
         self.mode = ""
         self.lang = "mixed"
+        self.diff = "medium"
         self.practice = False
         self.bot_count = 1
         self.factions = 0
@@ -59,18 +60,19 @@ class Session:
         except Exception:
             pass
 
-    def start_mode(self, mode, lang="mixed", practice=False, bot_count=1, factions=0):
+    def start_mode(self, mode, lang="mixed", practice=False, bot_count=1, factions=0, diff="medium"):
         if mode == "endless" and practice:
             mode = "practice"
         self.mode = mode
         self.lang = lang
+        self.diff = diff if diff in ("easy", "medium", "hard") else "medium"
         self.practice = practice
         self.bot_count = max(1, min(8, int(bot_count)))
         self.factions = factions if factions in (0, 2, 3) else 0
         self.finished_sent = False
         self.rest_until = 0.0
         if mode in ("endless", "practice", "timed", "racebot"):
-            self.game = RaceGame(mode, lang)
+            self.game = RaceGame(mode, lang, self.diff)
             self.send("|".join(["RACE_START"] + self.game.start_fields()))
             log("race start " + mode + " lang=" + self.game.lang)
         elif mode in ("hack", "melee"):
@@ -92,14 +94,17 @@ class Session:
             practice = len(parts) > 3 and parts[3] == "1"
             bot_count = 1
             factions = 0
+            diff = "medium"
             try:
+                if len(parts) > 6 and parts[6]:
+                    diff = parts[6].strip().lower()
                 if len(parts) > 4 and parts[4]:
                     bot_count = max(1, min(8, int(parts[4])))
                 if len(parts) > 5 and parts[5]:
                     factions = int(parts[5])
             except Exception:
                 pass
-            self.start_mode(mode, lang, practice, bot_count, factions)
+            self.start_mode(mode, lang, practice, bot_count, factions, diff)
         elif cmd == "TYPE" and len(parts) >= 2 and isinstance(self.game, RaceGame):
             typed = unb64(parts[1])
             keys = int(parts[2]) if len(parts) > 2 and parts[2].isdigit() else len(typed)
@@ -108,7 +113,7 @@ class Session:
         elif cmd == "HACK" and len(parts) >= 2 and isinstance(self.game, HackGame):
             self.game.execute(unb64(parts[1]))
         elif cmd == "RESTART" and len(parts) >= 2:
-            self.start_mode(self.mode, self.lang, self.practice, self.bot_count, self.factions)
+            self.start_mode(self.mode, self.lang, self.practice, self.bot_count, self.factions, self.diff)
         elif cmd == "MENU":
             self.mode = ""
             self.game = None
@@ -138,7 +143,7 @@ class Session:
                     log("race end " + self.game.winner + " " + self.game.reason)
             if self.rest_until and now >= self.rest_until:
                 self.rest_round += 1
-                self.game = RaceGame(self.mode if self.mode == "practice" else "endless", self.lang)
+                self.game = RaceGame(self.mode if self.mode == "practice" else "endless", self.lang, self.diff)
                 self.game.round = self.rest_round
                 self.finished_sent = False
                 self.rest_until = 0.0

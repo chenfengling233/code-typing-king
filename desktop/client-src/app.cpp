@@ -626,7 +626,7 @@ void App::sendStart(const std::string& mode) {
         int bots = mode == "hack" ? 1 : meleeBots_;
         int factions = mode == "hack" ? 0 : meleeFactions_;
         net_.sendLine("START|" + mode + "|" + lastLang_ + "|" + (lastPractice_ ? "1" : "0") + "|" +
-                      std::to_string(bots) + "|" + std::to_string(factions));
+                      std::to_string(bots) + "|" + std::to_string(factions) + "|" + lastDiff_);
     }
     status_ = "已发送开始：" + mode;
 }
@@ -857,9 +857,10 @@ void App::startSetup() {
     int factions = mode == "melee" ? 0 : 0;
     lastMode_ = practice ? "practice" : mode;
     lastLang_ = lang;
+    lastDiff_ = setupDiff_;
     lastPractice_ = practice;
     net_.sendLine("START|" + mode + "|" + lang + "|" + (practice ? "1" : "0") + "|" +
-                  std::to_string(bots) + "|" + std::to_string(factions));
+                  std::to_string(bots) + "|" + std::to_string(factions) + "|" + setupDiff_);
     status_ = "已发送开始：" + mode;
 }
 
@@ -1510,7 +1511,19 @@ void App::drawOptions() {
         r_.text(names[i], x, y, bw, bh, r_.ui(), selected ? CYAN : TEXT,
                 DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
     }
-    btnMeleeStart_[0] = 60; btnMeleeStart_[1] = top + 2 * (bh + 12) + 24;
+    r_.text(L"难度", 60, 378, 140, 24, r_.tiny(), MUTED);
+    static const wchar_t* diffNames[3] = {L"简单", L"中等", L"困难"};
+    static const char* diffIds[3] = {"easy", "medium", "hard"};
+    for (int i = 0; i < 3; i++) {
+        float x = 60 + i * 176, y = 406;
+        diffRects_[i][0] = x; diffRects_[i][1] = y; diffRects_[i][2] = 160; diffRects_[i][3] = 44;
+        bool sel = setupDiff_ == diffIds[i];
+        bool hov = mouseX_ >= x && mouseX_ <= x + 160 && mouseY_ >= y && mouseY_ <= y + 44;
+        r_.roundRect(x, y, 160, 44, 9, sel || hov ? C(0.08f, 0.16f, 0.22f) : PANEL2, sel ? CYAN : LINE);
+        r_.text(diffNames[i], x, y, 160, 44, r_.small(), sel ? CYAN : TEXT,
+                DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
+    }
+    btnMeleeStart_[0] = 60; btnMeleeStart_[1] = 480;
     btnMeleeStart_[2] = 300; btnMeleeStart_[3] = 52;
     btnMeleeBack_[0] = 380; btnMeleeBack_[1] = btnMeleeStart_[1];
     btnMeleeBack_[2] = 180; btnMeleeBack_[3] = 52;
@@ -1530,6 +1543,15 @@ void App::optionsClick(float x, float y) {
         if (x >= langRects_[i][0] && x <= langRects_[i][0] + langRects_[i][2] &&
             y >= langRects_[i][1] && y <= langRects_[i][1] + langRects_[i][3]) {
             setupLang_ = ids[i];
+            return;
+        }
+    }
+    static const char* diffIds[3] = {"easy", "medium", "hard"};
+    for (int i = 0; i < 3; i++) {
+        if (x >= diffRects_[i][0] && x <= diffRects_[i][0] + diffRects_[i][2] &&
+            y >= diffRects_[i][1] && y <= diffRects_[i][1] + diffRects_[i][3]) {
+            setupDiff_ = diffIds[i];
+            lastDiff_ = setupDiff_;
             return;
         }
     }
