@@ -390,7 +390,7 @@ public class MainActivity extends Activity {
         TextView factionLabel = text("单人混战固定不组阵营", 12, MUTED);
         factionLabel.setPadding(0, dp(10), 0, 0);
         box.addView(factionLabel);
-        TextView note = text("混战为测试玩法；AI 会删除文件，恢复锁定 2.5 秒。", 11, DIM);
+        TextView note = text("混战为混战；AI 会删除文件，恢复锁定 2.5 秒。", 11, DIM);
         note.setPadding(0, dp(10), 0, 0);
         box.addView(note);
         new AlertDialog.Builder(this)

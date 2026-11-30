@@ -513,7 +513,7 @@ public class SoloActivity extends Activity {
         addPort(21, "FTP", "ftpcrack"); addPort(80, "HTTP", "httpcrack");
         addPort(445, "SMB", "smbcrack"); addPort(6379, "Redis", "rediscrack");
 
-        header("melee".equals(mode) ? "1v8 混战 · 测试玩法" : "Hacknet 攻防",
+        header("melee".equals(mode) ? "1v8 混战 · 混战" : "Hacknet 攻防",
                 "手机原生 · 难度 " + diffLabel() + ("melee".equals(mode)
                         ? " · AI x" + bots + " · 阵营 " + (factions == 0 ? "无" : factions) : " · 1v1 AI"));
 

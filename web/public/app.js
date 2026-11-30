@@ -920,7 +920,7 @@
         el(
           'span',
           'avatar-chip',
-          r.bot ? '机器人 大肥鱼' : r.melee ? 'Hacknet 混战 TEST' : r.practice ? 'AI 陪练 大肥鱼' : r.status === 'idle' ? '等待加入' : '游戏进行中'
+          r.bot ? '机器人 大肥鱼' : r.melee ? 'Hacknet 混战' : r.practice ? 'AI 陪练 大肥鱼' : r.status === 'idle' ? '等待加入' : '游戏进行中'
         )
       );
       card.append(avatars);

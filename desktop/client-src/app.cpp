@@ -546,7 +546,7 @@ void App::handleLine(const std::string& line) {
         hack_.leftMs = I(p[3]);
         hack_.target = "—";
         hack_.log = W("HACKNET REMOTE SHELL\n输入 help 查看指令。\nscan 发现节点，connect <ip> 接入。\n");
-        status_ = p[1] == "melee" ? "Hacknet 混战 · 测试玩法" : "Hacknet 攻防";
+        status_ = p[1] == "melee" ? "Hacknet 混战 · 混战" : "Hacknet 攻防";
     } else if (t == "HACK_STATE" && p.size() >= 20) {
         hack_.score = I(p[1]);
         hack_.botScore = I(p[2]);
@@ -1588,7 +1588,7 @@ void App::drawSetup() {
         setupMode_ == "timed" ? L"限时竞速" :
         setupMode_ == "racebot" ? L"竞速人机" :
         setupMode_ == "hack" ? L"Hacknet 攻防" :
-        setupMode_ == "melee" ? L"1v8 混战 · 测试玩法" :
+        setupMode_ == "melee" ? L"1v8 混战 · 混战" :
         setupPractice_ ? L"无尽竞速 · AI 陪练" : L"无尽竞速";
     std::wstring tip;
     if (setupMode_ == "endless" && setupPractice_) {
@@ -1957,7 +1957,7 @@ void App::drawHack() {
     float w = r_.width(), h = r_.height();
     std::wstring title = (lastMode_ == "melee" ? L"Hacknet 混战" : L"Hacknet 攻防");
     title += L" / AI x" + std::to_wstring(std::max(1, hack_.botCount));
-    drawHeader(title, lastMode_ == "melee" ? L"MELEE TEST" : L"HACKNET");
+    drawHeader(title, lastMode_ == "melee" ? L"MELEE" : L"HACKNET");
     r_.text(fmtTime(hack_.leftMs), w - 230, 66, 180, 44, r_.h2(),
             hack_.leftMs <= 15000 ? PINK : TEXT, DWRITE_TEXT_ALIGNMENT_TRAILING);
     r_.text(fmtInt(hack_.score), 60, 74, 150, 40, r_.h2(), CYAN);
