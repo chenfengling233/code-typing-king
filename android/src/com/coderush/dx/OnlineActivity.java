@@ -62,6 +62,7 @@ public class OnlineActivity extends Activity {
     private EditText nameInput;
 
     private Socket socket;
+    private LocalLobbyServer localServer;
     private BufferedWriter writer;
     private Thread reader;
     private volatile boolean connected;
@@ -143,7 +144,7 @@ public class OnlineActivity extends Activity {
         startScreen();
         TextView title = text("联机互动模块", 27, TEXT);
         column.addView(title);
-        TextView sub = text("可选功能 · 不连接服务器也能玩单机\n同一 WiFi 连接桌面大厅 3211 端口", 12, CYAN);
+        TextView sub = text("可选功能 · 不连接服务器也能玩单机\n可连接电脑，也可点「本机开房」独立创建局域网房间", 12, CYAN);
         sub.setPadding(0, dp(7), 0, dp(18));
         column.addView(sub);
 
@@ -191,6 +192,22 @@ public class OnlineActivity extends Activity {
         clp.topMargin = dp(18);
         column.addView(connect, clp);
 
+        Button localHost = new Button(this);
+        localHost.setText(I18n.t("本机开房（局域网）"));
+        localHost.setTextSize(14);
+        localHost.setTypeface(bold());
+        localHost.setTextColor(0xFF041018);
+        localHost.setBackground(bg(LIME, LIME, 10));
+        localHost.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                startLocalHost();
+            }
+        });
+        LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, dp(50));
+        hlp.topMargin = dp(10);
+        column.addView(localHost, hlp);
+
         Button back = new Button(this);
         back.setText(I18n.t("返回"));
         back.setTextSize(13);
@@ -208,6 +225,31 @@ public class OnlineActivity extends Activity {
         status = text("未连接。可返回主页直接单机。", 11, DIM);
         status.setPadding(0, dp(14), 0, 0);
         column.addView(status);
+    }
+
+    private void startLocalHost() {
+        try {
+            if (localServer == null || !localServer.isRunning()) {
+                localServer = new LocalLobbyServer(new LocalLobbyServer.Listener() {
+                    @Override public void onInfo(final String text) {
+                        runOnUiThread(new Runnable() {
+                            @Override public void run() {
+                                if (status != null) status.setText(text);
+                            }
+                        });
+                    }
+                });
+                localServer.start();
+            }
+            host = "127.0.0.1";
+            if (nameInput != null) {
+                playerName = nameInput.getText().toString().trim();
+                if (playerName.length() == 0) playerName = "手机玩家";
+            }
+            connect();
+        } catch (Exception e) {
+            toast("本机开房失败：端口 3211 可能被占用");
+        }
     }
 
     private void connect() {
@@ -528,16 +570,23 @@ public class OnlineActivity extends Activity {
         raceInput.setTypeface(mono());
         raceInput.setHint("在这里输入代码…");
         raceInput.setHintTextColor(DIM);
-        raceInput.setSingleLine(true);
-        raceInput.setHorizontallyScrolling(true);
-        raceInput.setImeOptions(EditorInfo.IME_ACTION_DONE);
+        raceInput.setSingleLine(false);
+        raceInput.setHorizontallyScrolling(false);
+        raceInput.setMinLines(2);
+        raceInput.setMaxLines(4);
+        raceInput.setGravity(Gravity.TOP | Gravity.START);
+        raceInput.setImeOptions(EditorInfo.IME_ACTION_NONE);
         raceInput.setInputType(android.text.InputType.TYPE_CLASS_TEXT
+                | android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE
                 | android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
                 | android.text.InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD);
         raceInput.setBackground(bg(PANEL2, CYAN, 10));
         raceInput.setPadding(dp(12), dp(10), dp(12), dp(10));
         column.addView(raceInput, new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, dp(56)));
+                LinearLayout.LayoutParams.MATCH_PARENT, dp(76)));
+        TextView enterHint = text("打字槽 · Enter / 回车 = 换行", 10, AMBER);
+        enterHint.setPadding(dp(2), dp(4), 0, dp(2));
+        column.addView(enterHint);
 
         raceInput.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int a, int b, int c) {}
@@ -623,6 +672,12 @@ public class OnlineActivity extends Activity {
 
     private void toast(String s) {
         Toast.makeText(this, s, Toast.LENGTH_SHORT).show();
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (localServer != null) localServer.stop();
+        super.onDestroy();
     }
 
     private void closeAndFinish() {
