@@ -63,6 +63,17 @@ Hacknet 攻防和 1v8 混战的终端输入框下方有独立的 **「TAB 补全
 - 不依赖手机输入法是否带 Tab 键
 - 点击后自动回到输入框并保持键盘
 
+### 手指拖动上下文与历史
+
+Hacknet 攻防 / 混战的终端日志、竞速代码上下文都支持单指拖动滚动，拖动日志时不会被外层页面抢走。
+
+终端新增：
+
+- **↑ 上一条**
+- **↓ 下一条**
+
+等同于电脑终端的上下箭头，可回看并重新执行历史命令。
+
 ## 联机互动模块
 
 只有点击「联机大厅」才会连接。支持：
@@ -91,7 +102,7 @@ Hacknet 攻防和 1v8 混战的终端输入框下方有独立的 **「TAB 补全
 ## 构建
 
 - package：`com.coderush.dx`
-- version：1.4（versionCode 5）
+- version：1.5（versionCode 6）
 - minSdk 23 / targetSdk 34
 - Android build-tools + ecj + d8 + aapt2
 - 无 AndroidX、无 WebView、无浏览器资产

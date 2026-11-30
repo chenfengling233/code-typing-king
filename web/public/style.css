@@ -1312,7 +1312,8 @@ select {
 .hack-input-row {
   display: flex;
   align-items: center;
-  gap: 8px;
+  flex-wrap: wrap;
+  gap: 6px;
   padding: 10px 14px;
   border-top: 1px solid var(--line);
   background: rgba(255, 255, 255, 0.02);
@@ -1321,7 +1322,8 @@ select {
 .hack-prompt { font-family: var(--mono); color: var(--cyan); font-size: 14px; }
 
 .hack-input-row input {
-  flex: 1;
+  flex: 1 1 180px;
+  min-width: 0;
   border: 0;
   background: transparent;
   box-shadow: none;
@@ -1335,6 +1337,12 @@ select {
 .hack-input-row input::placeholder { color: #4a5871; }
 .hack-input-row input:disabled { opacity: 0.55; }
 .hack-tab-btn { flex: 0 0 auto; white-space: nowrap; }
+.hack-hist-btn { flex: 0 0 auto; white-space: nowrap; font-size: 11px; padding: 7px 8px; }
+.hack-output, .code-target {
+  touch-action: pan-x pan-y;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
 
 .hack-busy {
   display: flex;

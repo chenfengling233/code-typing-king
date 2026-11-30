@@ -292,8 +292,13 @@ public class SoloActivity extends Activity {
         raceCode = text(raceText, 18, MUTED);
         raceCode.setTypeface(mono());
         raceCode.setPadding(dp(14), dp(14), dp(14), dp(14));
-        raceCode.setBackground(bg(PANEL, LINE, 10));
-        column.addView(raceCode);
+        ScrollView codeScroll = new ScrollView(this);
+        codeScroll.setBackground(bg(PANEL, LINE, 10));
+        codeScroll.addView(raceCode);
+        fingerScroll(codeScroll);
+        LinearLayout.LayoutParams cslp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, dp(190));
+        column.addView(codeScroll, cslp);
 
         TextView label = text("打字槽（手机输入）", 12, CYAN);
         label.setPadding(0, dp(10), 0, dp(5));
@@ -420,10 +425,37 @@ public class SoloActivity extends Activity {
     }
 
     // ------------------------------------------------------------ hacknet
+    private void fingerScroll(final ScrollView sv) {
+        sv.setOnTouchListener(new View.OnTouchListener() {
+            @Override public boolean onTouch(View v, android.view.MotionEvent e) {
+                if (e.getAction() == android.view.MotionEvent.ACTION_DOWN) {
+                    v.getParent().requestDisallowInterceptTouchEvent(true);
+                } else if (e.getAction() == android.view.MotionEvent.ACTION_UP
+                        || e.getAction() == android.view.MotionEvent.ACTION_CANCEL) {
+                    v.getParent().requestDisallowInterceptTouchEvent(false);
+                } else {
+                    v.getParent().requestDisallowInterceptTouchEvent(true);
+                }
+                return false;
+            }
+        });
+    }
+
+    private boolean isLogAtBottom() {
+        if (hackLogScroll == null || hackLogScroll.getChildCount() == 0) return true;
+        View child = hackLogScroll.getChildAt(0);
+        return hackLogScroll.getScrollY() + hackLogScroll.getHeight()
+                >= child.getBottom() - dp(8);
+    }
+
     private void startHack() {
         finishTimers();
         screen();
         hackEnded = false;
+        hackHistory.clear();
+        hackHistoryIndex = -1;
+        hackHistoryDraft = "";
+        logAutoScroll = true;
         score = 0;
         botScore = 0;
         bots = "melee".equals(mode) ? Math.max(1, Math.min(8, botCount)) : 1;
@@ -466,8 +498,16 @@ public class SoloActivity extends Activity {
         hackLog = text("", 11, MUTED);
         hackLog.setTypeface(mono());
         hackLog.setPadding(dp(12), dp(10), dp(12), dp(10));
-        hackLog.setBackground(bg(PANEL, LINE, 10));
-        column.addView(hackLog, new LinearLayout.LayoutParams(
+        hackLogScroll = new ScrollView(this);
+        hackLogScroll.setBackground(bg(PANEL, LINE, 10));
+        hackLogScroll.addView(hackLog);
+        fingerScroll(hackLogScroll);
+        hackLogScroll.setOnScrollChangeListener(new View.OnScrollChangeListener() {
+            @Override public void onScrollChange(View v, int sx, int sy, int osx, int osy) {
+                logAutoScroll = isLogAtBottom();
+            }
+        });
+        column.addView(hackLogScroll, new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, dp(250)));
         log("HACKNET REMOTE SHELL // " + ("melee".equals(mode) ? "混战" : "攻防"));
         log("输入 help 查看指令。scan → connect → probe → analyze ×6 → solve");
@@ -508,6 +548,26 @@ public class SoloActivity extends Activity {
                 LinearLayout.LayoutParams.MATCH_PARENT, dp(42));
         tlp.topMargin = dp(6);
         column.addView(tab, tlp);
+        LinearLayout histRow = new LinearLayout(this);
+        histRow.setOrientation(LinearLayout.HORIZONTAL);
+        Button prev = button("↑ 上一条", PANEL2, MUTED);
+        Button next = button("↓ 下一条", PANEL2, MUTED);
+        prev.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { hackHistoryStep(-1); }
+        });
+        next.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { hackHistoryStep(1); }
+        });
+        LinearLayout.LayoutParams h1 = new LinearLayout.LayoutParams(0, dp(42), 1);
+        h1.rightMargin = dp(4);
+        LinearLayout.LayoutParams h2 = new LinearLayout.LayoutParams(0, dp(42), 1);
+        h2.leftMargin = dp(4);
+        histRow.addView(prev, h1);
+        histRow.addView(next, h2);
+        LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        hlp.topMargin = dp(6);
+        column.addView(histRow, hlp);
         Button back = button("返回主页", PANEL2, MUTED);
         back.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) { finish(); }
@@ -573,6 +633,11 @@ public class SoloActivity extends Activity {
         }
     };
     private long lastBotTick = 0;
+    private ScrollView hackLogScroll;
+    private boolean logAutoScroll = true;
+    private final List<String> hackHistory = new ArrayList<>();
+    private int hackHistoryIndex = -1;
+    private String hackHistoryDraft = "";
 
     private void hackTabComplete() {
         if (hackInput == null) return;
@@ -626,12 +691,44 @@ public class SoloActivity extends Activity {
         return common;
     }
 
+    private void hackHistoryStep(int delta) {
+        if (hackInput == null || hackHistory.isEmpty()) return;
+        if (delta < 0) {
+            if (hackHistoryIndex == -1) {
+                hackHistoryDraft = hackInput.getText().toString();
+                hackHistoryIndex = hackHistory.size();
+            }
+            hackHistoryIndex = Math.max(0, hackHistoryIndex - 1);
+            hackInput.setText(hackHistory.get(hackHistoryIndex));
+        } else {
+            if (hackHistoryIndex == -1) return;
+            hackHistoryIndex++;
+            if (hackHistoryIndex >= hackHistory.size()) {
+                hackHistoryIndex = -1;
+                hackInput.setText(hackHistoryDraft);
+            } else {
+                hackInput.setText(hackHistory.get(hackHistoryIndex));
+            }
+        }
+        int end = hackInput.getText().length();
+        hackInput.setSelection(end);
+        hackInput.requestFocus();
+        InputMethodManager imm = (InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
+        if (imm != null) imm.showSoftInput(hackInput, InputMethodManager.SHOW_IMPLICIT);
+    }
+
     private void submitHack() {
         if (hackInput == null || hackEnded) return;
         if (lockUntil > System.currentTimeMillis()) { log("输入锁定中，等待文件恢复"); return; }
         String cmd = hackInput.getText().toString().trim();
         hackInput.setText("");
         if (cmd.length() == 0) return;
+        if (hackHistory.isEmpty() || !hackHistory.get(hackHistory.size() - 1).equals(cmd)) {
+            hackHistory.add(cmd);
+            if (hackHistory.size() > 40) hackHistory.remove(0);
+        }
+        hackHistoryIndex = -1;
+        hackHistoryDraft = "";
         log("> " + cmd);
         executeHack(cmd);
         refreshHackStatus();
@@ -774,6 +871,11 @@ public class SoloActivity extends Activity {
         for (int i = start; i < lines.length; i++) sb.append(lines[i]).append("\n");
         sb.append(line).append("\n");
         hackLog.setText(sb.toString());
+        if (hackLogScroll != null && logAutoScroll) {
+            hackLogScroll.post(new Runnable() {
+                @Override public void run() { hackLogScroll.fullScroll(View.FOCUS_DOWN); }
+            });
+        }
         refreshHackStatus();
     }
 

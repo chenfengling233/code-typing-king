@@ -498,8 +498,24 @@ public class OnlineActivity extends Activity {
         raceCode = text(raceText, 19, MUTED);
         raceCode.setTypeface(mono());
         raceCode.setPadding(dp(14), dp(14), dp(14), dp(14));
-        raceCode.setBackground(bg(PANEL, LINE, 10));
-        column.addView(raceCode);
+        ScrollView codeScroll = new ScrollView(this);
+        codeScroll.setBackground(bg(PANEL, LINE, 10));
+        codeScroll.addView(raceCode);
+        codeScroll.setOnTouchListener(new View.OnTouchListener() {
+            @Override public boolean onTouch(View v, android.view.MotionEvent e) {
+                if (e.getAction() == android.view.MotionEvent.ACTION_DOWN) {
+                    v.getParent().requestDisallowInterceptTouchEvent(true);
+                } else if (e.getAction() == android.view.MotionEvent.ACTION_UP
+                        || e.getAction() == android.view.MotionEvent.ACTION_CANCEL) {
+                    v.getParent().requestDisallowInterceptTouchEvent(false);
+                } else {
+                    v.getParent().requestDisallowInterceptTouchEvent(true);
+                }
+                return false;
+            }
+        });
+        column.addView(codeScroll, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, dp(190)));
 
         TextView label = text("打字槽（手机输入）", 12, CYAN);
         label.setPadding(0, dp(12), 0, dp(5));

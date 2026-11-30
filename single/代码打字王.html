@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- CODE RUSH 单文件版 · 2026-11-30 06:55:03 UTC · 需要主机运行 server.js -->
+<!-- CODE RUSH 单文件版 · 2026-11-30 07:09:12 UTC · 需要主机运行 server.js -->
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
@@ -1321,7 +1321,8 @@ select {
 .hack-input-row {
   display: flex;
   align-items: center;
-  gap: 8px;
+  flex-wrap: wrap;
+  gap: 6px;
   padding: 10px 14px;
   border-top: 1px solid var(--line);
   background: rgba(255, 255, 255, 0.02);
@@ -1330,7 +1331,8 @@ select {
 .hack-prompt { font-family: var(--mono); color: var(--cyan); font-size: 14px; }
 
 .hack-input-row input {
-  flex: 1;
+  flex: 1 1 180px;
+  min-width: 0;
   border: 0;
   background: transparent;
   box-shadow: none;
@@ -1344,6 +1346,12 @@ select {
 .hack-input-row input::placeholder { color: #4a5871; }
 .hack-input-row input:disabled { opacity: 0.55; }
 .hack-tab-btn { flex: 0 0 auto; white-space: nowrap; }
+.hack-hist-btn { flex: 0 0 auto; white-space: nowrap; font-size: 11px; padding: 7px 8px; }
+.hack-output, .code-target {
+  touch-action: pan-x pan-y;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
 
 .hack-busy {
   display: flex;
@@ -2851,6 +2859,8 @@ main {
         <form id="hackForm" class="hack-input-row">
           <span class="hack-prompt">$</span>
           <input id="hackInput" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="输入 help 查看可用指令">
+          <button id="hackPrevBtn" class="btn tiny hack-hist-btn" type="button">↑ 上一条</button>
+          <button id="hackNextBtn" class="btn tiny hack-hist-btn" type="button">↓ 下一条</button>
           <button id="hackTabBtn" class="btn tiny hack-tab-btn" type="button">TAB 补全</button>
           <button class="btn tiny primary" type="submit">执行</button>
         </form>
@@ -3480,6 +3490,8 @@ main {
     mobileInput: $('#mobileTypeInput'),
     mobileTabBtn: $('#mobileTabBtn'),
     hackTabBtn: $('#hackTabBtn'),
+    hackPrevBtn: $('#hackPrevBtn'),
+    hackNextBtn: $('#hackNextBtn'),
     toasts: $('#toasts'),
   };
 
@@ -4774,6 +4786,18 @@ main {
       focusHackInput();
     });
   }
+
+  const bindHackHistory = (btn, delta) => {
+    if (!btn) return;
+    btn.addEventListener('pointerdown', (e) => e.preventDefault());
+    btn.addEventListener('click', () => {
+      if (S.view !== 'battle' || !els.hackInput || els.hackInput.disabled) return;
+      hackHistory(delta);
+      focusHackInput();
+    });
+  };
+  bindHackHistory(els.hackPrevBtn, -1);
+  bindHackHistory(els.hackNextBtn, 1);
 
   function pushRaceInput() {
     const r = S.race;

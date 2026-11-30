@@ -348,6 +348,8 @@
     mobileInput: $('#mobileTypeInput'),
     mobileTabBtn: $('#mobileTabBtn'),
     hackTabBtn: $('#hackTabBtn'),
+    hackPrevBtn: $('#hackPrevBtn'),
+    hackNextBtn: $('#hackNextBtn'),
     toasts: $('#toasts'),
   };
 
@@ -1642,6 +1644,18 @@
       focusHackInput();
     });
   }
+
+  const bindHackHistory = (btn, delta) => {
+    if (!btn) return;
+    btn.addEventListener('pointerdown', (e) => e.preventDefault());
+    btn.addEventListener('click', () => {
+      if (S.view !== 'battle' || !els.hackInput || els.hackInput.disabled) return;
+      hackHistory(delta);
+      focusHackInput();
+    });
+  };
+  bindHackHistory(els.hackPrevBtn, -1);
+  bindHackHistory(els.hackNextBtn, 1);
 
   function pushRaceInput() {
     const r = S.race;
