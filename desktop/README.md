@@ -78,17 +78,9 @@ download /home/secret.dec
 - AI 删除玩家文件/日志、锁定减半、IP 报警
 - 本地音乐（MCI，mp3/wav）
 
-## GitHub 登录 / 开源发布
+## GitHub 发布
 
-双击 **`GitHub发布.bat`**：
-
-- 使用 GitHub OAuth Device Flow 登录
-- 不读取浏览器 Cookie，不保存账号密码
-- 登录 token 仅保存在本机 `%LOCALAPPDATA%\CodeTypingKing`
-- 窗口会自动显示授权代码并打开 GitHub 授权页
-- **所有者模式**：GitHub 账号为仓库所有者，且本机 `owner.license` 授权文件校验通过时，才能更新 `chenfengling233/code-typing-king`
-- **辅助上传模式**：其他用户只能登录并上传到自己填写的目标仓库，不能调用受保护仓库
-- 受保护仓库需要双重校验：所有者账号 + 本机授权文件
+GitHub 发布工具已从游戏包中剥离，作为独立发布工具单独提供。
 
 ## 功能模块
 

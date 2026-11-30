@@ -1,4 +1,4 @@
-﻿#include "app.h"
+#include "app.h"
 #include <fstream>
 #include "base64.h"
 #include "dpi.h"
@@ -722,9 +722,8 @@ void App::onKey(WPARAM key) {
         }
         return;
     }
-    if (key == 'M') {
-        if (music_.active()) music_.toggle();
-        else music_.openDialog(hwnd_);
+    if (key == 'M' && music_.active() && screen_ != Screen::Race && screen_ != Screen::Hack) {
+        music_.toggle();
         return;
     }
     if (key == VK_ESCAPE) {        if (screen_ == Screen::Setup || screen_ == Screen::LobbyConnect) {
