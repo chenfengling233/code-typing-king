@@ -590,6 +590,12 @@ class App:
 
     def _publish(self, src, owner, name, desc, private, protected):
         try:
+            if not self.user:
+                raise PermissionError("未登录")
+            if not self.is_owner and owner.lower() != self.user["login"].lower():
+                raise PermissionError("辅助模式只能上传到当前登录账号自己的仓库")
+            if protected and not self.is_owner:
+                raise PermissionError("受保护仓库仅允许所有者本人 + 本机授权")
             self.q.put(lambda: self.log_line("创建/检查仓库 " + owner + "/" + name + " …"))
             if owner.lower() == self.user["login"].lower():
                 repo = self.api.create_repo(owner, name, desc, private)
