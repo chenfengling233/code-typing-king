@@ -196,8 +196,8 @@ class App:
     def __init__(self, root):
         self.root = root
         root.title("代码打字王 · GitHub 登录与发布")
-        root.geometry("820x720")
-        root.minsize(720, 600)
+        root.geometry("820x760")
+        root.minsize(720, 640)
         root.configure(bg=BG)
         try:
             ico = Path(__file__).resolve().parent / "icon.ico"
