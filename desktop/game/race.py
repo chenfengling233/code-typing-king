@@ -5,6 +5,27 @@ import time
 
 from .content import LANG_LABELS, RACE_SNIPPETS, snippets_for
 
+def detect_lang(text: str) -> str:
+    low = text.lower()
+    if "select " in low or "update " in low:
+        return "sql"
+    if "#include" in low:
+        return "cpp"
+    if "fn main" in low or "let mut" in low:
+        return "rust"
+    if "def " in low or "print(" in low:
+        return "python"
+    if "<!doctype" in low or "<html" in low:
+        return "html"
+    if "set -euo" in low or "npm " in low or "rsync " in low:
+        return "bash"
+    if "const " in low or "console." in low or "require(" in low:
+        return "js"
+    if "display: flex" in low or "border-radius" in low or "background:" in low:
+        return "css"
+    return "mixed"
+
+
 MODE_TITLES = {
     "endless": "无尽竞速",
     "practice": "无尽竞速 · AI 陪练",
@@ -17,8 +38,11 @@ class RaceGame:
     def __init__(self, mode: str, lang: str = "mixed"):
         self.mode = mode if mode in MODE_TITLES else "endless"
         self.lang = lang if lang in LANG_LABELS else "mixed"
-        self.lang_label = LANG_LABELS.get(self.lang, "混合")
         self.title, self.text = random.choice(snippets_for(self.lang))
+        # For mixed mode the header must show the language of the selected snippet,
+        # not the fixed room setting.
+        self.text_lang = self.lang if self.lang != "mixed" else detect_lang(self.text)
+        self.lang_label = LANG_LABELS.get(self.text_lang, "混合")
         self.started = time.monotonic()
         self.duration = 180.0 if self.mode in ("timed", "racebot") else 0.0
         self.typed = ""
@@ -88,7 +112,7 @@ class RaceGame:
                 if self.ai_matched >= len(self.text):
                     self.ai_done = True
                     self.ai_finish = now - self.started
-                    self.finish("NEURO", "finish")
+                    self.finish("大肥鱼", "finish")
                     return
         if self.duration and now >= self.end_at:
             self.finish("", "timeout")
