@@ -258,9 +258,20 @@ main {
   background: #0b1422;
   box-shadow: 0 14px 40px rgba(0, 0, 0, 0.55);
 }
-.mts-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.mts-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .mts-label { color: var(--cyan); font-size: 12px; font-weight: 700; letter-spacing: 0.04em; }
 .mts-note { color: var(--dim); font-size: 10px; font-weight: 700; text-align: right; }
+.mts-tab {
+  flex: 0 0 auto;
+  padding: 5px 9px;
+  border: 1px solid rgba(63, 224, 255, 0.55);
+  border-radius: 7px;
+  background: rgba(63, 224, 255, 0.12);
+  color: var(--cyan);
+  font-size: 11px;
+  font-weight: 800;
+}
+.hack-tab-btn { font-size: 11px; padding: 7px 8px; }
 #mobileTypeInput {
   display: block;
   width: 100%;

@@ -1334,6 +1334,7 @@ select {
 .hack-input-row input:focus { border: 0; box-shadow: none; }
 .hack-input-row input::placeholder { color: #4a5871; }
 .hack-input-row input:disabled { opacity: 0.55; }
+.hack-tab-btn { flex: 0 0 auto; white-space: nowrap; }
 
 .hack-busy {
   display: flex;

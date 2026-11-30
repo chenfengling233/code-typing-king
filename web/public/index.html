@@ -269,7 +269,8 @@
     <div id="mobileTypingSlot" class="mobile-typing-slot">
       <div class="mts-head">
         <span class="mts-label">手机打字槽</span>
-        <span class="mts-note">使用系统输入法 · 支持字符/符号</span>
+        <button id="mobileTabBtn" class="mts-tab hidden" type="button">TAB 补全</button>
+        <span class="mts-note">系统输入法 · 支持符号</span>
       </div>
       <textarea id="mobileTypeInput" rows="2" inputmode="text" autocomplete="off"
                 autocorrect="off" autocapitalize="off" spellcheck="false"
@@ -331,6 +332,7 @@
         <form id="hackForm" class="hack-input-row">
           <span class="hack-prompt">$</span>
           <input id="hackInput" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="输入 help 查看可用指令">
+          <button id="hackTabBtn" class="btn tiny hack-tab-btn" type="button">TAB 补全</button>
           <button class="btn tiny primary" type="submit">执行</button>
         </form>
         <div id="hackBusy" class="hack-busy hidden">

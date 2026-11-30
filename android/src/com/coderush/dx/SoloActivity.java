@@ -28,6 +28,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Random;
@@ -492,6 +493,21 @@ public class SoloActivity extends Activity {
                 LinearLayout.LayoutParams.MATCH_PARENT, dp(46));
         slp.topMargin = dp(8);
         column.addView(send, slp);
+        Button tab = button("TAB 补全", PANEL2, AMBER);
+        tab.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                hackTabComplete();
+                if (hackInput != null) {
+                    hackInput.requestFocus();
+                    InputMethodManager imm = (InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
+                    if (imm != null) imm.showSoftInput(hackInput, InputMethodManager.SHOW_IMPLICIT);
+                }
+            }
+        });
+        LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, dp(42));
+        tlp.topMargin = dp(6);
+        column.addView(tab, tlp);
         Button back = button("返回主页", PANEL2, MUTED);
         back.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) { finish(); }
@@ -557,6 +573,58 @@ public class SoloActivity extends Activity {
         }
     };
     private long lastBotTick = 0;
+
+    private void hackTabComplete() {
+        if (hackInput == null) return;
+        String value = hackInput.getText().toString();
+        int pos = hackInput.getSelectionEnd();
+        if (pos < 0) pos = value.length();
+        if (pos > value.length()) pos = value.length();
+        String before = value.substring(0, pos);
+        String after = value.substring(pos);
+        String trimmed = before.trim();
+        if (trimmed.length() == 0) return;
+        String[] tokens = trimmed.split("\\s+");
+        String prefix;
+        List<String> candidates;
+        if (tokens.length == 1 && !before.endsWith(" ")) {
+            prefix = tokens[0];
+            candidates = Arrays.asList("scan", "connect", "probe", "analyze", "solve",
+                    "porthack", "cat", "decypher", "download", "rm", "dc", "help",
+                    "ftpcrack", "httpcrack", "smbcrack", "rediscrack", "clear");
+        } else if (tokens.length == 2 && tokens[0].equals("connect") && !before.endsWith(" ")) {
+            prefix = tokens[1];
+            candidates = Arrays.asList(ip);
+        } else if (tokens.length == 2 && !before.endsWith(" ")
+                && (tokens[0].equals("download") || tokens[0].equals("rm")
+                || tokens[0].equals("cat") || tokens[0].equals("decypher"))) {
+            prefix = tokens[1];
+            candidates = Arrays.asList("/home/notes.txt", "/home/secret.dec", "/flag.dat",
+                    "/accounts.txt", "/sys/config.sys", "/home");
+        } else {
+            return;
+        }
+        String completed = commonPrefix(candidates, prefix);
+        if (completed == null || completed.length() <= prefix.length()) return;
+        int start = before.length() - prefix.length();
+        String next = value.substring(0, start) + completed + after;
+        hackInput.setText(next);
+        hackInput.setSelection(start + completed.length());
+    }
+
+    private String commonPrefix(List<String> candidates, String prefix) {
+        String common = null;
+        for (String c : candidates) {
+            if (c == null || !c.startsWith(prefix)) continue;
+            if (common == null) common = c;
+            else {
+                int i = 0;
+                while (i < common.length() && i < c.length() && common.charAt(i) == c.charAt(i)) i++;
+                common = common.substring(0, i);
+            }
+        }
+        return common;
+    }
 
     private void submitHack() {
         if (hackInput == null || hackEnded) return;

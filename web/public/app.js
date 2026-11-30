@@ -346,6 +346,8 @@
     typingSink: $('#typingSink'),
     mobileSlot: $('#mobileTypingSlot'),
     mobileInput: $('#mobileTypeInput'),
+    mobileTabBtn: $('#mobileTabBtn'),
+    hackTabBtn: $('#hackTabBtn'),
     toasts: $('#toasts'),
   };
 
@@ -1136,6 +1138,7 @@
     }
 
     els.raceLangLabel.textContent = (msg.langLabel || 'code') + ' / ' + (DIFF_LABEL[msg.diff] || '');
+    if (els.mobileTabBtn) els.mobileTabBtn.classList.toggle('hidden', !isHacknet);
     els.raceTimer.textContent = msg.timed ? fmtClock(msg.duration) : '∞';
     els.raceTimer.classList.remove('urgent');
     els.liveWpm.textContent = '0';
@@ -1614,6 +1617,29 @@
     els.mobileInput.addEventListener('input', () => {
       if (mobileSetting) return;
       syncMobileInput();
+    });
+  }
+
+  if (els.mobileTabBtn) {
+    els.mobileTabBtn.addEventListener('pointerdown', (e) => e.preventDefault());
+    els.mobileTabBtn.addEventListener('click', () => {
+      if (!MOBILE_UI) return;
+      raceTab();
+      if (S.race && els.mobileInput) {
+        els.mobileInput.value = S.race.typed;
+        const end = els.mobileInput.value.length;
+        try { els.mobileInput.setSelectionRange(end, end); } catch (_) {}
+        focusSink();
+      }
+    });
+  }
+
+  if (els.hackTabBtn) {
+    els.hackTabBtn.addEventListener('pointerdown', (e) => e.preventDefault());
+    els.hackTabBtn.addEventListener('click', () => {
+      if (S.view !== 'battle' || !els.hackInput || els.hackInput.disabled) return;
+      hackTabComplete();
+      focusHackInput();
     });
   }
 

@@ -53,6 +53,16 @@ download / rm / dc
 
 1v8 混战支持 1–8 AI、阵营选项、AI 删除文件、2.5 秒恢复锁定、IP 报警。
 
+## 手机输入法 TAB 补全
+
+Hacknet 攻防和 1v8 混战的终端输入框下方有独立的 **「TAB 补全」** 按钮：
+
+- 输入 `scan`、`conn`、`analy` 等命令前缀，点击补全命令
+- 输入 `connect 10` 点击补全目标 IP
+- 输入 `download /ho`、`decypher /ho` 点击补全路径
+- 不依赖手机输入法是否带 Tab 键
+- 点击后自动回到输入框并保持键盘
+
 ## 联机互动模块
 
 只有点击「联机大厅」才会连接。支持：
@@ -81,7 +91,7 @@ download / rm / dc
 ## 构建
 
 - package：`com.coderush.dx`
-- version：1.3（versionCode 4）
+- version：1.4（versionCode 5）
 - minSdk 23 / targetSdk 34
 - Android build-tools + ecj + d8 + aapt2
 - 无 AndroidX、无 WebView、无浏览器资产

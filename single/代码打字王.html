@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- CODE RUSH 单文件版 · 2026-11-30 05:46:47 UTC · 需要主机运行 server.js -->
+<!-- CODE RUSH 单文件版 · 2026-11-30 06:55:03 UTC · 需要主机运行 server.js -->
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
@@ -1343,6 +1343,7 @@ select {
 .hack-input-row input:focus { border: 0; box-shadow: none; }
 .hack-input-row input::placeholder { color: #4a5871; }
 .hack-input-row input:disabled { opacity: 0.55; }
+.hack-tab-btn { flex: 0 0 auto; white-space: nowrap; }
 
 .hack-busy {
   display: flex;
@@ -2478,9 +2479,20 @@ main {
   background: #0b1422;
   box-shadow: 0 14px 40px rgba(0, 0, 0, 0.55);
 }
-.mts-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.mts-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .mts-label { color: var(--cyan); font-size: 12px; font-weight: 700; letter-spacing: 0.04em; }
 .mts-note { color: var(--dim); font-size: 10px; font-weight: 700; text-align: right; }
+.mts-tab {
+  flex: 0 0 auto;
+  padding: 5px 9px;
+  border: 1px solid rgba(63, 224, 255, 0.55);
+  border-radius: 7px;
+  background: rgba(63, 224, 255, 0.12);
+  color: var(--cyan);
+  font-size: 11px;
+  font-weight: 800;
+}
+.hack-tab-btn { font-size: 11px; padding: 7px 8px; }
 #mobileTypeInput {
   display: block;
   width: 100%;
@@ -2776,7 +2788,8 @@ main {
     <div id="mobileTypingSlot" class="mobile-typing-slot">
       <div class="mts-head">
         <span class="mts-label">手机打字槽</span>
-        <span class="mts-note">使用系统输入法 · 支持字符/符号</span>
+        <button id="mobileTabBtn" class="mts-tab hidden" type="button">TAB 补全</button>
+        <span class="mts-note">系统输入法 · 支持符号</span>
       </div>
       <textarea id="mobileTypeInput" rows="2" inputmode="text" autocomplete="off"
                 autocorrect="off" autocapitalize="off" spellcheck="false"
@@ -2838,6 +2851,7 @@ main {
         <form id="hackForm" class="hack-input-row">
           <span class="hack-prompt">$</span>
           <input id="hackInput" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="输入 help 查看可用指令">
+          <button id="hackTabBtn" class="btn tiny hack-tab-btn" type="button">TAB 补全</button>
           <button class="btn tiny primary" type="submit">执行</button>
         </form>
         <div id="hackBusy" class="hack-busy hidden">
@@ -3464,6 +3478,8 @@ main {
     typingSink: $('#typingSink'),
     mobileSlot: $('#mobileTypingSlot'),
     mobileInput: $('#mobileTypeInput'),
+    mobileTabBtn: $('#mobileTabBtn'),
+    hackTabBtn: $('#hackTabBtn'),
     toasts: $('#toasts'),
   };
 
@@ -4254,6 +4270,7 @@ main {
     }
 
     els.raceLangLabel.textContent = (msg.langLabel || 'code') + ' / ' + (DIFF_LABEL[msg.diff] || '');
+    if (els.mobileTabBtn) els.mobileTabBtn.classList.toggle('hidden', !isHacknet);
     els.raceTimer.textContent = msg.timed ? fmtClock(msg.duration) : '∞';
     els.raceTimer.classList.remove('urgent');
     els.liveWpm.textContent = '0';
@@ -4732,6 +4749,29 @@ main {
     els.mobileInput.addEventListener('input', () => {
       if (mobileSetting) return;
       syncMobileInput();
+    });
+  }
+
+  if (els.mobileTabBtn) {
+    els.mobileTabBtn.addEventListener('pointerdown', (e) => e.preventDefault());
+    els.mobileTabBtn.addEventListener('click', () => {
+      if (!MOBILE_UI) return;
+      raceTab();
+      if (S.race && els.mobileInput) {
+        els.mobileInput.value = S.race.typed;
+        const end = els.mobileInput.value.length;
+        try { els.mobileInput.setSelectionRange(end, end); } catch (_) {}
+        focusSink();
+      }
+    });
+  }
+
+  if (els.hackTabBtn) {
+    els.hackTabBtn.addEventListener('pointerdown', (e) => e.preventDefault());
+    els.hackTabBtn.addEventListener('click', () => {
+      if (S.view !== 'battle' || !els.hackInput || els.hackInput.disabled) return;
+      hackTabComplete();
+      focusHackInput();
     });
   }
 
