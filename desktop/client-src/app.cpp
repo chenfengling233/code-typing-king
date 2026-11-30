@@ -1,4 +1,4 @@
-﻿#include "app.h"
+#include "app.h"
 #include <fstream>
 #include "base64.h"
 #include "dpi.h"
@@ -801,12 +801,15 @@ void App::menuClick(float x, float y) {
             } else if (c.mode == "music") {
                 if (music_.active()) music_.toggle();
                 else music_.openDialog(hwnd_);
-            } else if (c.mode == "melee_setup") {
-                openSetup("melee", false);
-            } else if (c.mode == "practice") {
-                openSetup("endless", true);
             } else {
-                openSetup(c.mode, false);
+                // 简化菜单：卡片直接进入对局，不再经过会崩溃的中间 Setup 页面。
+                setupMode_ = c.mode == "melee_setup" ? "melee"
+                    : c.mode == "practice" ? "endless" : c.mode;
+                setupPractice_ = c.mode == "practice";
+                setupLang_ = (setupMode_ == "hack" || setupMode_ == "melee") ? "hacknet" : "mixed";
+                meleeBots_ = std::max(1, std::min(8, meleeBots_));
+                status_ = "正在进入…";
+                startSetup();
             }
             return;
         }
