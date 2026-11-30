@@ -737,9 +737,11 @@ public class SoloActivity extends Activity {
     private void executeHack(String raw) {
         String cmd = raw.trim();
         String low = cmd.toLowerCase();
+        String[] token = cmd.split("\\s+");
         if ("help".equals(low)) {
-            log("scan / connect <ip> / probe / analyze / solve <密码>");
-            log("工具: ftpcrack httpcrack smbcrack rediscrack");
+            log("scan / connect <ip> / probe / analyze");
+            log("solve <密码> / porthack");
+            log("破解必须带端口号：ftpcrack 21 / httpcrack 80 / smbcrack 445 / rediscrack 6379");
             log("porthack / cat /home/notes.txt / decypher /home/secret.dec ghost");
             log("download <file|*> / rm <file|*> / dc / clear");
             return;
@@ -792,9 +794,26 @@ public class SoloActivity extends Activity {
             return;
         }
         for (int i = 0; i < portTools.size(); i++) {
-            if (low.equals(portTools.get(i))) {
+            String tool = portTools.get(i);
+            if (low.equals(tool) || low.startsWith(tool + " ")) {
                 if (!connected || !probed) { log("先 connect 并 probe"); return; }
                 int p = portNumbers.get(i);
+                if (token.length < 2) {
+                    log("用法：" + tool + " <端口号>，例如 " + tool + " " + p);
+                    return;
+                }
+                int entered;
+                try {
+                    entered = Integer.parseInt(token[1]);
+                } catch (Exception e) {
+                    log("端口号无效：" + token[1] + "，请输入数字");
+                    return;
+                }
+                if (entered != p) {
+                    log("端口 " + entered + " 与 " + portLabels.get(i) + " 工具不匹配，"
+                            + portLabels.get(i) + " 使用 " + p);
+                    return;
+                }
                 if (cracked.contains(p)) { log(p + " 已破解"); return; }
                 cracked.add(p);
                 score += 10;

@@ -58,6 +58,8 @@ download / rm / dc
 Hacknet 攻防和 1v8 混战的终端输入框下方有独立的 **「TAB 补全」** 按钮：
 
 - 输入 `scan`、`conn`、`analy` 等命令前缀，点击补全命令
+- 破解端口必须输入端口号，例如 `ftpcrack 21`、`httpcrack 80`
+- 端口号或工具不匹配会被拒绝，避免不输端口直接破解
 - 输入 `connect 10` 点击补全目标 IP
 - 输入 `download /ho`、`decypher /ho` 点击补全路径
 - 不依赖手机输入法是否带 Tab 键
@@ -102,7 +104,7 @@ Hacknet 攻防 / 混战的终端日志、竞速代码上下文都支持单指拖
 ## 构建
 
 - package：`com.coderush.dx`
-- version：1.5（versionCode 6）
+- version：1.6（versionCode 7）
 - minSdk 23 / targetSdk 34
 - Android build-tools + ecj + d8 + aapt2
 - 无 AndroidX、无 WebView、无浏览器资产

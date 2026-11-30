@@ -104,7 +104,7 @@
     'scan                        扫描一个未知节点',
     'connect <ip>                接入目标节点',
     'probe                       探测端口号/服务',
-    'ftpcrack 21  sshcrack 22  smtpcrack 25  httpcrack 80',
+    '破解必须带端口号: ftpcrack 21  sshcrack 22  smtpcrack 25  httpcrack 80',
     'tlscrack 443  smbcrack 445  sqlcrack 3306',
     'rdpcrack 3389  rediscrack 6379  mongocrack 27017',
     'porthack                    全部端口破解后取得访问权（+25）',
