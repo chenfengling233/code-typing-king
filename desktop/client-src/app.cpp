@@ -354,10 +354,14 @@ void App::handleLobbyLine(const std::string& line) {
                 rp.id = I(q[0]);
                 rp.name = W(b64decode(q[1]));
                 rp.host = q[2] == "1";
+                if (q.size() > 3) rp.faction = q[3];
                 roomPlayers_.push_back(rp);
             }
         }
         if (inRoom_ && (screen_ == Screen::Lobby || screen_ == Screen::Room)) screen_ = Screen::Room;
+    } else if (t == "ROOMCFG" && p.size() >= 3) {
+        roomAi_ = I(p[1]);
+        roomFactions_ = I(p[2]);
     } else if (t == "LEFT") {
         inRoom_ = false;
         screen_ = Screen::Lobby;
@@ -838,7 +842,7 @@ void App::startSetup() {
     std::string mode = setupMode_;
     std::string lang = (mode == "hack" || mode == "melee") ? "hacknet" : setupLang_;
     int bots = mode == "melee" ? meleeBots_ : 1;
-    int factions = mode == "melee" ? meleeFactions_ : 0;
+    int factions = mode == "melee" ? 0 : 0;
     lastMode_ = practice ? "practice" : mode;
     lastLang_ = lang;
     lastPractice_ = practice;
@@ -978,7 +982,7 @@ void App::drawLobby() {
     if (!lobbyError_.empty()) r_.text(lobbyError_, 60, 184, w - 120, 24, r_.tiny(), PINK);
 
     float lx = 60, ly = 218, lw = w * 0.58f, rowH = 58;
-    r_.roundRect(lx, ly, lw, 540, 16, PANEL, LINE);
+    r_.roundRect(lx, ly, lw, 620, 16, PANEL, LINE);
     r_.text(L"房间列表", lx + 24, ly + 18, 220, 26, r_.tiny(), CYAN);
     r_.text(std::to_wstring(rooms_.size()) + L" 个房间", lx + lw - 140, ly + 18, 116, 24, r_.tiny(), DIM,
             DWRITE_TEXT_ALIGNMENT_TRAILING);
@@ -1002,7 +1006,7 @@ void App::drawLobby() {
     }
 
     float rx = lx + lw + 18, ry = 218, rw = w - rx - 60;
-    r_.roundRect(rx, ry, rw, 540, 16, PANEL, LINE);
+    r_.roundRect(rx, ry, rw, 620, 16, PANEL, LINE);
     r_.text(L"创建房间", rx + 24, ry + 18, 220, 26, r_.tiny(), CYAN);
     r_.text(L"房主负责开始；最多 8 人。", rx + 24, ry + 48, rw - 48, 24, r_.tiny(), DIM);
     static const wchar_t* modeNames[] = {L"无尽竞速", L"限时竞速", L"竞速人机", L"Hacknet 攻防", L"Hacknet 混战"};
@@ -1020,7 +1024,7 @@ void App::drawLobby() {
     r_.text(L"▼", btnLobbyMode_[0] + btnLobbyMode_[2] - 42, btnLobbyMode_[1], 30, 46, r_.tiny(), CYAN,
             DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
 
-    r_.text(L"语言", rx + 24, ry + 184, 100, 24, r_.tiny(), MUTED);
+    r_.text(L"挑战语言", rx + 24, ry + 184, 160, 24, r_.tiny(), MUTED);
     btnLobbyLang_[0] = rx + 24; btnLobbyLang_[1] = ry + 210; btnLobbyLang_[2] = rw - 48; btnLobbyLang_[3] = 46;
     r_.roundRect(btnLobbyLang_[0], btnLobbyLang_[1], btnLobbyLang_[2], 46, 8, PANEL2, LINE);
     r_.text(langNames[lobbyLang_], btnLobbyLang_[0] + 16, btnLobbyLang_[1], btnLobbyLang_[2] - 32, 46, r_.small(), TEXT,
@@ -1028,18 +1032,31 @@ void App::drawLobby() {
     r_.text(L"▼", btnLobbyLang_[0] + btnLobbyLang_[2] - 42, btnLobbyLang_[1], 30, 46, r_.tiny(), CYAN,
             DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
 
-    btnLobbyPractice_[0] = rx + 24; btnLobbyPractice_[1] = ry + 280; btnLobbyPractice_[2] = rw - 48; btnLobbyPractice_[3] = 42;
-    r_.roundRect(btnLobbyPractice_[0], btnLobbyPractice_[1], btnLobbyPractice_[2], 42, 8,
+    r_.text(L"AI 数量", rx + 24, ry + 272, 140, 24, r_.tiny(), MUTED);
+    btnLobbyAi_[0] = rx + 24; btnLobbyAi_[1] = ry + 298; btnLobbyAi_[2] = rw - 48; btnLobbyAi_[3] = 46;
+    r_.roundRect(btnLobbyAi_[0], btnLobbyAi_[1], btnLobbyAi_[2], 46, 8, PANEL2, LINE);
+    r_.text(std::to_wstring(lobbyAi_), btnLobbyAi_[0] + 16, btnLobbyAi_[1], btnLobbyAi_[2] - 32, 46, r_.small(), TEXT,
+            DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
+
+    r_.text(L"阵营（联机）", rx + 24, ry + 358, 160, 24, r_.tiny(), MUTED);
+    btnLobbyFaction_[0] = rx + 24; btnLobbyFaction_[1] = ry + 384; btnLobbyFaction_[2] = rw - 48; btnLobbyFaction_[3] = 46;
+    r_.roundRect(btnLobbyFaction_[0], btnLobbyFaction_[1], btnLobbyFaction_[2], 46, 8, PANEL2, LINE);
+    std::wstring fs = lobbyFactions_ == 0 ? L"不组阵营（AI 同阵营）" : std::to_wstring(lobbyFactions_) + L" 阵营（AI 同阵营）";
+    r_.text(fs, btnLobbyFaction_[0] + 16, btnLobbyFaction_[1], btnLobbyFaction_[2] - 32, 46, r_.small(), TEXT,
+            DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
+
+    btnLobbyPractice_[0] = rx + 24; btnLobbyPractice_[1] = ry + 446; btnLobbyPractice_[2] = rw - 48; btnLobbyPractice_[3] = 38;
+    r_.roundRect(btnLobbyPractice_[0], btnLobbyPractice_[1], btnLobbyPractice_[2], 38, 8,
                  lobbyPractice_ ? C(0.08f, 0.20f, 0.27f) : PANEL2, lobbyPractice_ ? CYAN : LINE);
     r_.text((lobbyPractice_ ? L"☑ " : L"☐ ") + std::wstring(L"AI 陪练（仅无尽）"),
-            rx + 40, ry + 280, rw - 80, 42, r_.small(), lobbyPractice_ ? TEXT : MUTED);
+            rx + 40, ry + 446, rw - 80, 38, r_.small(), lobbyPractice_ ? TEXT : MUTED);
 
-    btnLobbyCreate_[0] = rx + 24; btnLobbyCreate_[1] = ry + 400; btnLobbyCreate_[2] = rw - 48; btnLobbyCreate_[3] = 52;
-    r_.roundRect(btnLobbyCreate_[0], btnLobbyCreate_[1], btnLobbyCreate_[2], 52, 10, PANEL2, CYAN);
-    r_.text(L"创建并进入", btnLobbyCreate_[0], btnLobbyCreate_[1], btnLobbyCreate_[2], 52, r_.ui(), TEXT,
+    btnLobbyCreate_[0] = rx + 24; btnLobbyCreate_[1] = ry + 500; btnLobbyCreate_[2] = rw - 48; btnLobbyCreate_[3] = 48;
+    r_.roundRect(btnLobbyCreate_[0], btnLobbyCreate_[1], btnLobbyCreate_[2], 48, 10, PANEL2, CYAN);
+    r_.text(L"创建并进入", btnLobbyCreate_[0], btnLobbyCreate_[1], btnLobbyCreate_[2], 48, r_.ui(), TEXT,
             DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
-    r_.text(L"房间名：" + W(lobbyName_ + " 的房间"), rx + 24, ry + 470, rw - 48, 24, r_.tiny(), DIM);
-    r_.text(L"ESC 返回菜单；联机模式当前为竞速房间。", rx + 24, ry + 500, rw - 48, 24, r_.tiny(), DIM);
+    r_.text(L"房间名：" + W(lobbyName_ + " 的房间"), rx + 24, ry + 556, rw - 48, 24, r_.tiny(), DIM);
+    r_.text(L"竞速、HK 攻防、HK 混战都从这里创建。", rx + 24, ry + 582, rw - 48, 24, r_.tiny(), DIM);
 
     if (lobbyDropdown_ >= 0) {
         bool modeDrop = lobbyDropdown_ == 0;
@@ -1091,16 +1108,19 @@ void App::lobbyClick(float x, float y) {
     }
     if (hit(btnLobbyMode_)) { lobbyDropdown_ = 0; return; }
     if (hit(btnLobbyLang_)) { lobbyDropdown_ = 1; return; }
+    if (hit(btnLobbyAi_)) { lobbyAi_ = lobbyAi_ >= 8 ? 1 : lobbyAi_ + 1; return; }
+    if (hit(btnLobbyFaction_)) { lobbyFactions_ = lobbyFactions_ == 0 ? 2 : lobbyFactions_ == 2 ? 3 : 0; return; }
     if (hit(btnLobbyPractice_)) { lobbyPractice_ = !lobbyPractice_; return; }
     if (hit(btnLobbyCreate_)) {
         static const char* modeIds[] = {"endless", "timed", "racebot", "hack", "melee"};
         static const char* langIds[] = {"mixed", "js", "python", "rust", "cpp", "sql", "bash", "css", "html"};
+        std::string m = modeIds[lobbyMode_];
+        int ai = m == "melee" ? lobbyAi_ : (m == "hack" ? 1 : 0);
+        int fac = m == "melee" ? lobbyFactions_ : 0;
         lobbyNet_.sendLine("CREATE|" + b64encode(lobbyName_ + " 的房间") + "|" +
-                           modeIds[lobbyMode_] + "|" + langIds[lobbyLang_] + "|" +
-                           (lobbyPractice_ ? "1" : "0") + "|8" +
-                           (std::string(modeIds[lobbyMode_]) == "melee"
-                                ? "|" + std::to_string(meleeBots_) + "|" + std::to_string(meleeFactions_)
-                                : ""));
+                           m + "|" + langIds[lobbyLang_] + "|" +
+                           (lobbyPractice_ ? "1" : "0") + "|8|" +
+                           std::to_string(ai) + "|" + std::to_string(fac));
         return;
     }
 }
@@ -1126,12 +1146,22 @@ void App::drawRoom() {
             r_.text(L"房主", lx + lw - 100, py, 60, 36, r_.tiny(), AMBER,
                     DWRITE_TEXT_ALIGNMENT_TRAILING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
         }
+        if (roomMode_ == "melee") {
+            std::wstring tag = roomPlayers_[i].faction == "0" || roomPlayers_[i].faction.empty()
+                ? L"未标记" : L"阵营 " + W(roomPlayers_[i].faction);
+            r_.text(tag, lx + lw - 190, py, 100, 36, r_.tiny(),
+                    roomPlayers_[i].faction == "0" ? DIM : CYAN,
+                    DWRITE_TEXT_ALIGNMENT_TRAILING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
+        }
     }
 
     float rx = lx + lw + 18, rw = w - rx - 60;
     r_.roundRect(rx, ly, rw, 470, 16, PANEL, LINE);
     r_.text(L"对局设置", rx + 24, ly + 18, 220, 26, r_.tiny(), CYAN);
-    r_.text(L"模式  " + modeLabel(roomMode_), rx + 24, ly + 62, rw - 48, 24, r_.small(), MUTED);
+    r_.text(L"模式  " + modeLabel(roomMode_) +
+            (roomMode_ == "melee" ? L"  ·  AI " + std::to_wstring(roomAi_) + L"  ·  " +
+                (roomFactions_ ? std::to_wstring(roomFactions_) + L" 阵营" : L"AI 同阵营") : L""),
+            rx + 24, ly + 62, rw - 48, 24, r_.small(), MUTED);
     r_.text(L"语言  " + langLabel(roomLang_), rx + 24, ly + 94, rw - 48, 24, r_.small(), MUTED);
     r_.text(L"状态  " + W(roomStatus_), rx + 24, ly + 126, rw - 48, 24, r_.small(), MUTED);
     r_.text(L"玩法提示", rx + 24, ly + 174, 220, 26, r_.tiny(), CYAN);
@@ -1142,6 +1172,16 @@ void App::drawRoom() {
            : L"竞速人机：与 NEURO 同场，先完成者获胜。",
            rx + 24, ly + 204, rw - 48, 80, r_.small(), MUTED);
 
+    if (roomMode_ == "melee") {
+        std::string mine = "0";
+        for (auto& rp : roomPlayers_) if (rp.id == myId_) mine = rp.faction.empty() ? "0" : rp.faction;
+        btnRoomFaction_[0] = rx + 24; btnRoomFaction_[1] = ly + 286; btnRoomFaction_[2] = 240; btnRoomFaction_[3] = 36;
+        r_.roundRect(btnRoomFaction_[0], btnRoomFaction_[1], 240, 36, 8, PANEL2, LINE);
+        r_.text(L"我的阵营：" + (mine == "0" ? std::wstring(L"未标记") : std::wstring(L"F") + W(mine)),
+                btnRoomFaction_[0], btnRoomFaction_[1], 240, 36, r_.tiny(), mine == "0" ? DIM : CYAN,
+                DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
+        r_.text(L"所有 AI 属于同一阵营", rx + 280, ly + 286, 260, 36, r_.tiny(), MUTED);
+    }
     btnRoomStart_[0] = rx + 24; btnRoomStart_[1] = ly + 330; btnRoomStart_[2] = rw - 48; btnRoomStart_[3] = 50;
     btnRoomLeave_[0] = rx + 24; btnRoomLeave_[1] = ly + 394; btnRoomLeave_[2] = 180; btnRoomLeave_[3] = 44;
     btnRoomRestart_[0] = rx + 220; btnRoomRestart_[1] = ly + 394; btnRoomRestart_[2] = 180; btnRoomRestart_[3] = 44;
@@ -1166,6 +1206,13 @@ void App::drawRoom() {
 
 void App::roomClick(float x, float y) {
     auto hit = [&](float* b) { return x >= b[0] && x <= b[0] + b[2] && y >= b[1] && y <= b[1] + b[3]; };
+    if (roomMode_ == "melee" && roomFactions_ > 0 && hit(btnRoomFaction_)) {
+        std::string mine = "0";
+        for (auto& rp : roomPlayers_) if (rp.id == myId_) mine = rp.faction.empty() ? "0" : rp.faction;
+        int next = (std::stoi(mine) + 1) % (roomFactions_ + 1);
+        lobbyNet_.sendLine("FACTION|" + std::to_string(next));
+        return;
+    }
     if (hit(btnRoomLeave_)) {
         leaveLobbyRoom();
     } else if (hit(btnRoomStart_) && myId_ == roomHostId_ && roomStatus_ == "idle") {
@@ -1403,11 +1450,7 @@ void App::drawMelee() {
     r_.roundRect(btnPlus_[0], btnPlus_[1], 64, 48, 9, PANEL, LINE);
     r_.text(L"+", btnPlus_[0], btnPlus_[1], 64, 48, r_.h2(), TEXT, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
     r_.text(L"阵营", 62, 320, 200, 30, r_.ui(), CYAN);
-    btnFaction_[0] = 300; btnFaction_[1] = 312; btnFaction_[2] = 240; btnFaction_[3] = 48;
-    r_.roundRect(btnFaction_[0], btnFaction_[1], 240, 48, 9, PANEL, LINE);
-    std::wstring fs = meleeFactions_ == 0 ? L"不组阵营" : std::to_wstring(meleeFactions_) + L" 阵营";
-    r_.text(fs, btnFaction_[0], btnFaction_[1], 240, 48, r_.ui(), TEXT,
-            DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
+    r_.text(L"单人混战固定不组阵营", 62, 354, 500, 28, r_.small(), DIM);
     btnMeleeStart_[0] = 62; btnMeleeStart_[1] = 410; btnMeleeStart_[2] = 280; btnMeleeStart_[3] = 52;
     btnMeleeBack_[0] = 360; btnMeleeBack_[1] = 410; btnMeleeBack_[2] = 180; btnMeleeBack_[3] = 52;
     r_.roundRect(btnMeleeStart_[0], btnMeleeStart_[1], 280, 52, 10, PINK, PINK);
@@ -1422,12 +1465,12 @@ void App::meleeClick(float x, float y) {
     auto hit = [&](float* b) { return x >= b[0] && x <= b[0] + b[2] && y >= b[1] && y <= b[1] + b[3]; };
     if (hit(btnMinus_)) { meleeBots_ = std::max(1, meleeBots_ - 1); return; }
     if (hit(btnPlus_)) { meleeBots_ = std::min(8, meleeBots_ + 1); return; }
-    if (hit(btnFaction_)) { meleeFactions_ = meleeFactions_ == 0 ? 2 : meleeFactions_ == 2 ? 3 : 0; return; }
     if (hit(btnMeleeBack_)) { screen_ = Screen::Menu; return; }
     if (hit(btnMeleeStart_)) {
         setupMode_ = "melee";
         setupLang_ = "hacknet";
         setupPractice_ = false;
+        meleeFactions_ = 0;
         status_ = "正在进入…";
         startSetup();
     }
@@ -1817,7 +1860,7 @@ void App::drawHack() {
     r_.text(L"SCORE", 60, 112, 100, 22, r_.tiny(), DIM);
     r_.text(L"BOT " + fmtInt(hack_.botScore), 160, 112, 140, 22, r_.tiny(), PINK);
     if (hack_.factions) {
-        r_.text(L"阵营 " + std::to_wstring(hack_.factions), 300, 112, 120, 22, r_.tiny(), AMBER);
+        r_.text(L"阵营 " + std::to_wstring(hack_.factions) + L" · AI 同阵营", 300, 112, 240, 22, r_.tiny(), AMBER);
     }
 
     if (hack_.lockMs > 0) {

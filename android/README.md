@@ -51,7 +51,7 @@ porthack → cat /home/notes.txt → decypher /home/secret.dec ghost
 download / rm / dc
 ```
 
-1v8 混战支持 1–8 AI、阵营选项、AI 删除文件、2.5 秒恢复锁定、IP 报警。
+1v8 混战支持 1–8 AI、AI 删除文件、2.5 秒恢复锁定、IP 报警。单人混战固定不组阵营，只调节 AI 数量；多人联机混战才允许阵营设置，所有 AI 同属一个阵营。
 
 ## 手机输入法 TAB 补全
 
@@ -116,7 +116,7 @@ Hacknet 攻防 / 混战的终端日志、竞速代码上下文都支持单指拖
 ## 构建
 
 - package：`com.coderush.dx`
-- version：1.8（versionCode 9）
+- version：1.9（versionCode 10）
 
 ### 多语言与 UI 简化
 

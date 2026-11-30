@@ -81,6 +81,7 @@ class Room:
         self.games = {}
         self.players = {}
         self.votes = set()
+        self.factions = {}
         self.started = 0.0
 
     def human_count(self):
@@ -108,7 +109,7 @@ def send_room_state(room):
         if not c:
             continue
         host = "1" if cid == room.host else "0"
-        parts.append("%d:%s:%s" % (cid, b64(c.name), host))
+        parts.append("%d:%s:%s:%s" % (cid, b64(c.name), host, room.factions.get(cid, "0")))
     line = "ROOMSTATE|%d|%s|%s|%s|%s|%s|%d|%s" % (
         room.rid, b64(room.name), room.mode, room.lang,
         "1" if room.practice else "0", room.status, room.host, ";".join(parts))
@@ -116,6 +117,7 @@ def send_room_state(room):
         c = CLIENTS.get(cid)
         if c:
             c.send(line)
+            c.send("ROOMCFG|%d|%d" % (room.melee_bots, room.melee_factions))
 
 
 def room_players(room):
@@ -303,6 +305,18 @@ def handle(c, line):
         if matched >= len(room.game.text) and len(room.game.text) > 0:
             p["done"] = True
             end_room(room, c.name, "finish")
+    elif cmd == "FACTION":
+        room = ROOMS.get(c.room_id)
+        if not room or room.status == "playing" or room.mode != "melee":
+            return
+        try:
+            n = int(parts[1]) if len(parts) > 1 else 0
+        except Exception:
+            n = 0
+        if n < 0 or n > room.melee_factions:
+            n = 0
+        room.factions[c.cid] = str(n)
+        send_room_state(room)
     elif cmd == "HACK":
         room = ROOMS.get(c.room_id)
         if not room or room.status != "playing" or not room.games:

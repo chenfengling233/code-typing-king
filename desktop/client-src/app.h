@@ -26,6 +26,7 @@ struct RoomPlayer {
     int id = 0;
     std::wstring name;
     bool host = false;
+    std::string faction;
 };
 
 struct Card {
@@ -206,6 +207,10 @@ private:
     int lobbyField_ = 0;
     int lobbyMode_ = 0;
     int lobbyLang_ = 0;
+    int lobbyAi_ = 3;
+    int lobbyFactions_ = 0;
+    int roomAi_ = 3;
+    int roomFactions_ = 0;
     bool lobbyPractice_ = false;
     int lobbyDropdown_ = -1;
     std::vector<RoomInfo> rooms_;
@@ -226,10 +231,13 @@ private:
     float btnLobbyMode_[4] = {0, 0, 0, 0};
     float btnLobbyLang_[4] = {0, 0, 0, 0};
     float btnLobbyPractice_[4] = {0, 0, 0, 0};
+    float btnLobbyAi_[4] = {0, 0, 0, 0};
+    float btnLobbyFaction_[4] = {0, 0, 0, 0};
     float btnLobbyCreate_[4] = {0, 0, 0, 0};
     float btnRoomStart_[4] = {0, 0, 0, 0};
     float btnRoomLeave_[4] = {0, 0, 0, 0};
     float btnRoomRestart_[4] = {0, 0, 0, 0};
+    float btnRoomFaction_[4] = {0, 0, 0, 0};
     float roomRows_[8][4] = {};
     float lobbyDropRects_[9][4] = {};
 

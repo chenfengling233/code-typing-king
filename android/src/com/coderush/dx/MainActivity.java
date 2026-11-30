@@ -387,13 +387,9 @@ public class MainActivity extends Activity {
                 new String[]{"1", "2", "3", "4", "5", "6", "7", "8"}));
         count.setSelection(7);
         box.addView(count);
-        TextView factionLabel = text("阵营", 12, MUTED);
+        TextView factionLabel = text("单人混战固定不组阵营", 12, MUTED);
         factionLabel.setPadding(0, dp(10), 0, 0);
         box.addView(factionLabel);
-        final Spinner factions = new Spinner(this);
-        factions.setAdapter(new ArrayAdapter<String>(this, android.R.layout.simple_spinner_dropdown_item,
-                new String[]{"不组阵营", "2 阵营", "3 阵营"}));
-        box.addView(factions);
         TextView note = text("混战为测试玩法；AI 会删除文件，恢复锁定 2.5 秒。", 11, DIM);
         note.setPadding(0, dp(10), 0, 0);
         box.addView(note);
@@ -408,8 +404,7 @@ public class MainActivity extends Activity {
                         i.putExtra("diff", diffPref);
                         i.putExtra("hint", hintPref);
                         i.putExtra("bots", count.getSelectedItemPosition() + 1);
-                        i.putExtra("factions", factions.getSelectedItemPosition() == 0 ? 0
-                                : factions.getSelectedItemPosition() == 1 ? 2 : 3);
+                        i.putExtra("factions", 0);
                         startActivity(i);
                     }
                 })
