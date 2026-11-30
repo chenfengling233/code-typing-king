@@ -1344,6 +1344,52 @@ select {
   -webkit-overflow-scrolling: touch;
 }
 
+.lang-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: rgba(2, 6, 12, 0.72);
+  backdrop-filter: blur(8px);
+}
+.lang-card {
+  width: min(420px, 100%);
+  max-height: 86dvh;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--panel);
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.6);
+}
+.lang-card h3 { margin: 0 0 6px; color: var(--text); font-size: 20px; }
+.lang-card p { margin: 0 0 12px; color: var(--muted); font-size: 12px; }
+.lang-list {
+  display: grid;
+  gap: 7px;
+  max-height: 52dvh;
+  overflow-y: auto;
+  touch-action: pan-y;
+  overscroll-behavior: contain;
+  padding-right: 4px;
+}
+.lang-item {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--panel2);
+  color: var(--text);
+  font: inherit;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+.lang-item.active { border-color: var(--cyan); color: var(--cyan); background: rgba(63, 224, 255, 0.1); }
+.lang-card .btn { margin-top: 12px; }
+
 .hack-busy {
   display: flex;
   align-items: center;

@@ -1,4 +1,4 @@
-package com.coderush.dx;
+﻿package com.coderush.dx;
 
 import android.app.Activity;
 import android.app.AlertDialog;
@@ -118,7 +118,7 @@ public class OnlineActivity extends Activity {
 
     private TextView text(String s, int size, int color) {
         TextView v = new TextView(this);
-        v.setText(s);
+        v.setText(I18n.t(s));
         v.setTextSize(size);
         v.setTextColor(color);
         v.setTypeface(bold());
@@ -173,7 +173,7 @@ public class OnlineActivity extends Activity {
                 LinearLayout.LayoutParams.MATCH_PARENT, dp(50)));
 
         Button connect = new Button(this);
-        connect.setText("连接大厅");
+        connect.setText(I18n.t("连接大厅"));
         connect.setTextSize(15);
         connect.setTypeface(bold());
         connect.setTextColor(0xFF041018);
@@ -192,7 +192,7 @@ public class OnlineActivity extends Activity {
         column.addView(connect, clp);
 
         Button back = new Button(this);
-        back.setText("返回单机主页");
+        back.setText(I18n.t("返回"));
         back.setTextSize(13);
         back.setTypeface(bold());
         back.setTextColor(MUTED);
@@ -344,7 +344,7 @@ public class OnlineActivity extends Activity {
         column.addView(netTip);
 
         Button create = new Button(this);
-        create.setText("创建并进入");
+        create.setText(I18n.t("创建房间"));
         create.setTypeface(bold());
         create.setTextColor(0xFF041018);
         create.setBackground(bg(CYAN, CYAN, 10));
@@ -365,7 +365,7 @@ public class OnlineActivity extends Activity {
         column.addView(create, clp);
 
         Button leave = new Button(this);
-        leave.setText("断开并返回主页");
+        leave.setText(I18n.t("返回主页"));
         leave.setTypeface(bold());
         leave.setTextColor(MUTED);
         leave.setBackground(bg(PANEL2, LINE, 8));
@@ -440,7 +440,7 @@ public class OnlineActivity extends Activity {
         roomPlayers.setText(sb.toString());
 
         startButton = new Button(this);
-        startButton.setText("开始游戏");
+        startButton.setText(I18n.t("开始"));
         startButton.setTypeface(bold());
         startButton.setTextColor(0xFF041018);
         startButton.setBackground(bg(LIME, LIME, 10));
@@ -466,7 +466,7 @@ public class OnlineActivity extends Activity {
         column.addView(restartButton, rlp);
 
         Button leave = new Button(this);
-        leave.setText("离开房间");
+        leave.setText(I18n.t("返回"));
         leave.setTypeface(bold());
         leave.setTextColor(MUTED);
         leave.setBackground(bg(PANEL2, LINE, 8));
@@ -558,7 +558,7 @@ public class OnlineActivity extends Activity {
         });
 
         Button back = new Button(this);
-        back.setText("离开联机");
+        back.setText(I18n.t("返回"));
         back.setTypeface(bold());
         back.setTextColor(MUTED);
         back.setBackground(bg(PANEL2, LINE, 8));
@@ -642,3 +642,10 @@ public class OnlineActivity extends Activity {
         hideSystemUi();
     }
 }
+
+
+
+
+
+
+

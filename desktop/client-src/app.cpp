@@ -1,4 +1,5 @@
-#include "app.h"
+﻿#include "app.h"
+#include <fstream>
 #include "base64.h"
 #include "dpi.h"
 #include <algorithm>
@@ -168,6 +169,15 @@ App::~App() { shutdown(); }
 bool App::init(HWND hwnd) {
     hwnd_ = hwnd;
     if (!r_.init(hwnd)) return false;
+    {
+        std::ifstream f("lang.txt");
+        int v = -1;
+        if (f >> v && v >= 0 && v < 6) {
+            uiLang_ = v;
+        } else {
+            screen_ = Screen::Lang;
+        }
+    }
     startServerIfNeeded();
     return true;
 }
@@ -440,6 +450,7 @@ void App::frame() {
         r_.line(0, y, r_.width(), y, C(0.12f, 0.20f, 0.32f, 0.10f));
 
     switch (screen_) {
+        case Screen::Lang: drawLang(); break;
         case Screen::Menu: drawMenu(); break;
         case Screen::Setup: drawSetup(); break;
         case Screen::LobbyConnect: drawLobbyConnect(); break;
@@ -747,6 +758,12 @@ void App::onMouseDown(float x, float y) {
         screen_ = (inLobby_ && lobbyNet_.connected()) ? Screen::Lobby : Screen::LobbyConnect;
         return;
     }
+    if (screen_ == Screen::Menu && x >= btnLang_[0] && x <= btnLang_[0] + btnLang_[2] &&
+        y >= btnLang_[1] && y <= btnLang_[1] + btnLang_[3]) {
+        screen_ = Screen::Lang;
+        return;
+    }
+    if (screen_ == Screen::Lang) { langClick(x, y); return; }
     if (x >= musicButton_[0] && x <= musicButton_[0] + musicButton_[2] &&
         y >= musicButton_[1] && y <= musicButton_[1] + musicButton_[3]) {
         if (music_.active()) music_.toggle();
@@ -1137,33 +1154,101 @@ void App::roomClick(float x, float y) {
     }
 }
 
+void App::drawLang() {
+    float w = r_.width();
+    r_.text(L"Choose UI language", 60, 70, w - 120, 56, r_.h1(), TEXT);
+    r_.text(L"选择界面语言 · 初回は表示言語を選択", 62, 132, w - 124, 28, r_.small(), CYAN);
+    const wchar_t* names[6] = {
+        L"简体中文", L"English", L"日本語", L"한국어", L"Español", L"Français"
+    };
+    float left = 60, top = 210, cw = (w - 120 - 16) / 2, ch = 74;
+    for (int i = 0; i < 6; i++) {
+        int col = i % 2, row = i / 2;
+        float x = left + col * (cw + 16), y = top + row * (ch + 14);
+        uiLangRects_[i][0] = x; uiLangRects_[i][1] = y; uiLangRects_[i][2] = cw; uiLangRects_[i][3] = ch;
+        bool hover = mouseX_ >= x && mouseX_ <= x + cw && mouseY_ >= y && mouseY_ <= y + ch;
+        r_.roundRect(x, y, cw, ch, 12, hover ? C(0.08f, 0.13f, 0.20f) : PANEL, hover ? CYAN : LINE);
+        r_.text(names[i], x, y, cw, ch, r_.h2(), hover ? CYAN : TEXT,
+                DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
+    }
+    r_.text(L"选择后保存在本机，可在主界面 ⚙ 设置中再次修改。", 60, 560, w - 120, 28, r_.tiny(), DIM);
+}
+
+void App::langClick(float x, float y) {
+    for (int i = 0; i < 6; i++) {
+        if (x >= uiLangRects_[i][0] && x <= uiLangRects_[i][0] + uiLangRects_[i][2] &&
+            y >= uiLangRects_[i][1] && y <= uiLangRects_[i][1] + uiLangRects_[i][3]) {
+            uiLang_ = i;
+            std::ofstream f("lang.txt");
+            f << i;
+            screen_ = Screen::Menu;
+            return;
+        }
+    }
+}
+
 void App::drawMenu() {
     float w = r_.width(), h = r_.height();
-    r_.text(L"代码打字王", 60, 48, w - 120, 64, r_.h1(), TEXT);
-    r_.text(L"Hacknet 联机 · 代码打字竞速 · C++ Direct2D", 62, 112, w - 120, 30, r_.small(), CYAN);
-    r_.text(L"选择模式", 60, 168, 300, 36, r_.h2(), TEXT);
+    auto T = [&](const wchar_t* zh, const wchar_t* en, const wchar_t* ja,
+                 const wchar_t* ko, const wchar_t* es, const wchar_t* fr) -> std::wstring {
+        const wchar_t* a[6] = {zh, en, ja, ko, es, fr};
+        int i = (uiLang_ >= 0 && uiLang_ < 6) ? uiLang_ : 0;
+        return a[i];
+    };
+    r_.text(T(L"代码打字王", L"Code Typing King", L"コードタイピング王", L"코드 타이핑 왕", L"Code Typing King", L"Code Typing King"),
+            60, 48, w - 120, 64, r_.h1(), TEXT);
+    r_.text(T(L"Hacknet 联机 · 代码打字竞速 · C++ Direct2D", L"Hacknet LAN · typing races · C++ Direct2D",
+              L"Hacknet 対戦 · タイピングレース · C++ Direct2D", L"Hacknet 대전 · 타자 경주 · C++ Direct2D",
+              L"Hacknet LAN · carreras de mecanografía · C++ Direct2D", L"Hacknet LAN · courses de frappe · C++ Direct2D"),
+            62, 112, w - 120, 30, r_.small(), CYAN);
+    r_.text(T(L"选择模式", L"Challenges", L"チャレンジ", L"챌린지", L"Desafíos", L"Défis"),
+            60, 168, 300, 36, r_.h2(), TEXT);
     r_.text(W(status_), w - 520, 176, 460, 28, r_.tiny(), net_.connected() ? LIME : PINK,
             DWRITE_TEXT_ALIGNMENT_TRAILING);
+
+    btnLang_[0] = w - 820; btnLang_[1] = 20; btnLang_[2] = 190; btnLang_[3] = 32;
+    bool langHover = mouseX_ >= btnLang_[0] && mouseX_ <= btnLang_[0] + 190 && mouseY_ >= 20 && mouseY_ <= 52;
+    r_.roundRect(btnLang_[0], 20, 190, 32, 8, langHover ? C(0.08f, 0.14f, 0.20f) : C(0.05f, 0.08f, 0.13f), AMBER);
+    r_.text(T(L"⚙ 设置 / 语言", L"⚙ Settings / Language", L"⚙ 設定 / 言語", L"⚙ 설정 / 언어",
+              L"⚙ Ajustes / Idioma", L"⚙ Réglages / Langue"),
+            btnLang_[0], 20, 190, 32, r_.tiny(), AMBER,
+            DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
+
     btnLobby_[0] = w - 610; btnLobby_[1] = 20; btnLobby_[2] = 190; btnLobby_[3] = 32;
     bool lobHover = mouseX_ >= btnLobby_[0] && mouseX_ <= btnLobby_[0] + 190 && mouseY_ >= 20 && mouseY_ <= 52;
     r_.roundRect(btnLobby_[0], 20, 190, 32, 8, lobHover ? C(0.08f, 0.14f, 0.20f) : C(0.05f, 0.08f, 0.13f), CYAN);
-    r_.text(L"联机大厅", btnLobby_[0], 20, 190, 32, r_.tiny(), CYAN,
+    r_.text(T(L"联机大厅", L"Online lobby", L"オンラインロビー", L"온라인 로비", L"Sala en línea", L"Salon en ligne"),
+            btnLobby_[0], 20, 190, 32, r_.tiny(), CYAN,
             DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
 
     cards_.clear();
     float left = 60, top = 208, gap = 12;
     float cw = (w - left * 2 - gap) / 2;
     float ch = 90;
-    struct Def { const char* mode; const wchar_t* title; const wchar_t* sub; D2D1_COLOR_F color; };
+    struct Def { const char* mode; std::wstring title; std::wstring sub; D2D1_COLOR_F color; };
     Def defs[] = {
-        {"endless", L"无尽竞速", L"无总时长，完成即进入 5 秒休息", CYAN},
-        {"practice", L"无尽 + AI 陪练", L"NEURO 同步敲同一份代码，不计胜负", LIME},
-        {"timed", L"限时竞速", L"3 分钟倒计时，资深盲打挑战", AMBER},
-        {"racebot", L"竞速人机", L"1v1 NEURO，随机节奏与失误", PURPLE},
-        {"hack", L"Hacknet 攻防", L"scan / probe / crack / porthack / download", PINK},
-        {"melee_setup", L"Hacknet 混战", L"设置 1–8 AI 与阵营，测试玩法", PINK},
-        {"music", L"本地音乐", L"选择本地音频播放，M 键播放/暂停", LIME},
-        {"exit", L"退出游戏", L"关闭 代码打字王 DX 与 Python 主机", DIM},
+        {"endless", T(L"无尽竞速", L"Endless", L"エンドレス", L"무한", L"Infinito", L"Sans fin"),
+         T(L"无总时长，完成即进入休息", L"No total limit; rest after each run", L"時間制限なし、完了後休憩",
+           L"총 시간 제한 없음, 완료 후 휴식", L"Sin límite total; descanso tras cada ronda", L"Sans limite; pause après chaque course"), CYAN},
+        {"practice", T(L"无尽 + AI 陪练", L"Endless + AI practice", L"エンドレス + AI 練習", L"무한 + AI 연습",
+         L"Infinito + práctica IA", L"Sans fin + entraînement IA"),
+         T(L"NEURO 同步敲同一份代码，不计胜负", L"NEURO types the same code; no win/loss", L"NEURO が同じコードを入力、勝敗なし",
+           L"NEURO가 같은 코드를 입력, 승패 없음", L"NEURO escribe el mismo código; sin ganador", L"NEURO tape le même code ; sans gagnant"), LIME},
+        {"timed", T(L"限时竞速", L"Timed race", L"タイムレース", L"시간 제한", L"Contrarreloj", L"Chrono"),
+         T(L"3 分钟倒计时", L"3-minute countdown", L"3 分間のタイム", L"3분 카운트다운", L"Cuenta atrás de 3 minutos", L"Compte à rebours de 3 min"), AMBER},
+        {"racebot", T(L"竞速人机", L"Race vs AI", L"AI レース", L"AI 레이스", L"Carrera vs IA", L"Course vs IA"),
+         T(L"1v1 NEURO，真人节奏与失误", L"1v1 NEURO with human pace and typos", L"1v1 NEURO、人間らしい速度とミス",
+           L"1v1 NEURO, 인간 같은 속도와 실수", L"1v1 NEURO con ritmo humano y errores", L"1v1 NEURO, rythme humain et fautes"), PURPLE},
+        {"hack", T(L"Hacknet 攻防", L"Hacknet battle", L"Hacknet 攻防", L"Hacknet 공방", L"Batalla Hacknet", L"Bataille Hacknet"),
+         T(L"scan / probe / crack / porthack", L"scan / probe / crack / porthack", L"scan / probe / crack / porthack",
+           L"scan / probe / crack / porthack", L"scan / probe / crack / porthack", L"scan / probe / crack / porthack"), PINK},
+        {"melee_setup", T(L"Hacknet 混战", L"Hacknet melee", L"Hacknet 乱戦", L"Hacknet 난전", L"Melee Hacknet", L"Mêlée Hacknet"),
+         T(L"1–8 AI 与阵营", L"1–8 AI and factions", L"1–8 AI と陣営", L"1–8 AI와 진영", L"1–8 IA y facciones", L"1–8 IA et factions"), PINK},
+        {"music", T(L"本地音乐", L"Local music", L"ローカル音楽", L"로컬 음악", L"Música local", L"Musique locale"),
+         T(L"选择本地音频播放", L"Play local audio", L"ローカル音声を再生", L"로컬 오디오 재생", L"Reproducir audio local", L"Lire un audio local"), LIME},
+        {"exit", T(L"退出游戏", L"Exit", L"終了", L"종료", L"Salir", L"Quitter"),
+         T(L"关闭游戏与 Python 主机", L"Close game and Python host", L"ゲームと Python ホストを終了",
+           L"게임과 Python 호스트 종료", L"Cerrar el juego y el host Python", L"Fermer le jeu et l’hôte Python"), DIM},
     };
     for (int i = 0; i < 8; i++) {
         int col = i % 2, row = i / 2;
@@ -1262,7 +1347,7 @@ void App::drawSetup() {
     for (int i = 0; i < 9; i++) {
         int col = i % 3, row = i / 3;
         float bx = lx + col * (lw + 10), by = ly + row * (lh + 10);
-        langRects_[i][0] = bx; langRects_[i][1] = by; langRects_[i][2] = lw; langRects_[i][3] = lh;
+        uiLangRects_[i][0] = bx; uiLangRects_[i][1] = by; uiLangRects_[i][2] = lw; uiLangRects_[i][3] = lh;
         bool selected = hackMode ? false : setupLang_ == ids[i];
         bool hover = mouseX_ >= bx && mouseX_ <= bx + lw && mouseY_ >= by && mouseY_ <= by + lh;
         D2D1_COLOR_F border = selected ? CYAN : hover && !hackMode ? C(0.45f, 0.70f, 0.9f) : LINE;
@@ -1714,4 +1799,5 @@ void App::drawResults() {
 }
 
 } // namespace cr
+
 

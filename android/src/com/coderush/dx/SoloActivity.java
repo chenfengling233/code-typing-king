@@ -156,7 +156,7 @@ public class SoloActivity extends Activity {
 
     private TextView text(String s, int size, int color) {
         TextView v = new TextView(this);
-        v.setText(s);
+        v.setText(I18n.t(s));
         v.setTextSize(size);
         v.setTextColor(color);
         v.setTypeface(bold());
@@ -991,7 +991,7 @@ public class SoloActivity extends Activity {
 
     private Button button(String label, int bg, int fg) {
         Button b = new Button(this);
-        b.setText(label);
+        b.setText(I18n.t(label));
         b.setTypeface(bold());
         b.setTextColor(fg);
         b.setBackground(bg(bg, LINE, 8));

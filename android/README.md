@@ -116,7 +116,13 @@ Hacknet 攻防 / 混战的终端日志、竞速代码上下文都支持单指拖
 ## 构建
 
 - package：`com.coderush.dx`
-- version：1.7（versionCode 8）
+- version：1.8（versionCode 9）
+
+### 多语言与 UI 简化
+
+- 首次启动先选择界面语言：简体中文 / English / 日本語 / 한국어 / Español / Français
+- 设置置顶，挑战模式合并到一个「挑战模式」模块
+- 类似玩法不再在主页平铺
 - minSdk 23 / targetSdk 34
 - Android build-tools + ecj + d8 + aapt2
 - 无 AndroidX、无 WebView、无浏览器资产

@@ -83,7 +83,9 @@ public class MainActivity extends Activity {
         langPref = prefs.getString("lang", "mixed");
         diffPref = prefs.getString("diff", "medium");
         hintPref = prefs.getString("hint", "smart");
-        showHome();
+        I18n.load(this);
+        if (!I18n.hasChoice()) showLanguageDialog(true);
+        else showHome();
     }
 
     private int dp(int v) {
@@ -118,7 +120,7 @@ public class MainActivity extends Activity {
 
     private TextView text(String value, int size, int color) {
         TextView v = new TextView(this);
-        v.setText(value);
+        v.setText(I18n.t(value));
         v.setTextSize(size);
         v.setTextColor(color);
         v.setTypeface(bold());
@@ -172,6 +174,19 @@ public class MainActivity extends Activity {
         return box;
     }
 
+    private void showLanguageDialog(final boolean first) {
+        new AlertDialog.Builder(this)
+                .setTitle("选择界面语言")
+                .setItems(I18n.NAMES, new android.content.DialogInterface.OnClickListener() {
+                    @Override public void onClick(android.content.DialogInterface d, int which) {
+                        I18n.set(MainActivity.this, I18n.CODES[which]);
+                        showHome();
+                    }
+                })
+                .setCancelable(!first)
+                .show();
+    }
+
     private void showHome() {
         inGame = false;
         FrameLayout r = freshRoot();
@@ -181,33 +196,22 @@ public class MainActivity extends Activity {
         TextView sub = text("Hacknet 联机 · 代码打字竞速 · 原生 Android", 13, CYAN);
         sub.setPadding(0, dp(7), 0, dp(22));
         col.addView(sub);
+        TextView top = text("⚙  " + I18n.t("设置") + " · " + I18n.name(), 13, AMBER);
+        top.setPadding(0, 0, 0, dp(12));
+        top.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { showSettings(); }
+        });
+        col.addView(top);
         TextView choose = text("选择模式", 18, TEXT);
         choose.setPadding(0, 0, 0, dp(12));
         col.addView(choose);
 
-        col.addView(card("无尽竞速", "无总时长 · 手机打字槽 · " + settingSummary(), CYAN,
+        col.addView(card("挑战模式",
+                I18n.t("无尽竞速") + " / " + I18n.t("限时竞速") + " / " + I18n.t("竞速人机")
+                        + " / " + I18n.t("AI 陪练") + " / " + I18n.t("Hacknet 攻防") + " / " + I18n.t("1v8 混战")
+                        + " · " + settingSummary(), PINK,
                 new View.OnClickListener() {
-                    @Override public void onClick(View v) { startSolo("endless"); }
-                }));
-        col.addView(card("限时竞速", "3 分钟 · 难度 " + diffLabel(), AMBER,
-                new View.OnClickListener() {
-                    @Override public void onClick(View v) { startSolo("timed"); }
-                }));
-        col.addView(card("竞速人机", "1v1 NEURO · 难度 " + diffLabel(), PINK,
-                new View.OnClickListener() {
-                    @Override public void onClick(View v) { startSolo("racebot"); }
-                }));
-        col.addView(card("AI 陪练", "NEURO 同步敲代码 · 不计胜负", LIME,
-                new View.OnClickListener() {
-                    @Override public void onClick(View v) { startSolo("practice"); }
-                }));
-        col.addView(card("Hacknet 攻防", "scan · probe · analyze · solve · porthack · decypher", PINK,
-                new View.OnClickListener() {
-                    @Override public void onClick(View v) { startSolo("hack"); }
-                }));
-        col.addView(card("1v8 混战", "手机单机 · 1–8 AI · 删除/锁定/报警", PINK,
-                new View.OnClickListener() {
-                    @Override public void onClick(View v) { showMeleeSetup(); }
+                    @Override public void onClick(View v) { showChallenges(); }
                 }));
         col.addView(card("联机大厅", "可选 · 建议 WiFi · 可创建局域网房间", CYAN,
                 new View.OnClickListener() {
@@ -236,6 +240,47 @@ public class MainActivity extends Activity {
         addFab(r, "?", "help", new View.OnClickListener() {
             @Override public void onClick(View v) { showHelp(); }
         });
+    }
+
+    private void showChallenges() {
+        FrameLayout r = freshRoot();
+        LinearLayout col = contentColumn(r);
+        TextView top = text("⚙  " + I18n.t("设置") + " · " + I18n.name(), 13, AMBER);
+        top.setPadding(0, 0, 0, dp(12));
+        top.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { showSettings(); }
+        });
+        col.addView(top);
+        TextView title = text("挑战模式", 24, TEXT);
+        col.addView(title);
+        TextView sub = text("竞速、AI、Hacknet 与混战都在这里", 12, CYAN);
+        sub.setPadding(0, dp(5), 0, dp(12));
+        col.addView(sub);
+        col.addView(card("无尽竞速", "无总时长 · " + settingSummary(), CYAN, new View.OnClickListener() {
+            @Override public void onClick(View v) { startSolo("endless"); }
+        }));
+        col.addView(card("限时竞速", "3 分钟 · 难度 " + diffLabel(), AMBER, new View.OnClickListener() {
+            @Override public void onClick(View v) { startSolo("timed"); }
+        }));
+        col.addView(card("竞速人机", "1v1 NEURO · 真人节奏/失误", PINK, new View.OnClickListener() {
+            @Override public void onClick(View v) { startSolo("racebot"); }
+        }));
+        col.addView(card("AI 陪练", "NEURO 同步敲代码 · 不计胜负", LIME, new View.OnClickListener() {
+            @Override public void onClick(View v) { startSolo("practice"); }
+        }));
+        col.addView(card("Hacknet 攻防", "scan · probe · analyze · solve · porthack · decypher", PINK,
+                new View.OnClickListener() {
+                    @Override public void onClick(View v) { startSolo("hack"); }
+                }));
+        col.addView(card("1v8 混战", "1–8 AI · 删除/锁定/报警", PINK, new View.OnClickListener() {
+            @Override public void onClick(View v) { showMeleeSetup(); }
+        }));
+        TextView back = text("← 返回主页", 14, MUTED);
+        back.setPadding(0, dp(14), 0, 0);
+        back.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { showHome(); }
+        });
+        col.addView(back);
     }
 
     private void addFab(final FrameLayout parent, String label, final String key, View.OnClickListener click) {
@@ -532,6 +577,13 @@ public class MainActivity extends Activity {
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
         box.setPadding(dp(20), dp(8), dp(20), dp(4));
+
+        TextView uiLang = text("界面语言：" + I18n.name(), 12, CYAN);
+        uiLang.setPadding(0, 0, 0, dp(8));
+        uiLang.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { showLanguageDialog(false); }
+        });
+        box.addView(uiLang);
 
         TextView langLabel = text("语言", 12, MUTED);
         box.addView(langLabel);

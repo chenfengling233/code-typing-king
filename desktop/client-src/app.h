@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 #include <windows.h>
 #include <string>
 #include <vector>
@@ -9,7 +9,7 @@
 
 namespace cr {
 
-enum class Screen { Menu, Race, Hack, Results, Setup, LobbyConnect, Lobby, Room };
+enum class Screen { Lang, Menu, Race, Hack, Results, Setup, LobbyConnect, Lobby, Room };
 
 struct RoomInfo {
     int id = 0;
@@ -139,6 +139,7 @@ private:
     void sendHack();
 
     void drawMenu();
+    void drawLang();
     void drawSetup();
     void drawLobbyConnect();
     void drawLobby();
@@ -152,6 +153,7 @@ private:
     void drawHackLog(float x, float y, float w, float h);
 
     void menuClick(float x, float y);
+    void langClick(float x, float y);
     void setupClick(float x, float y);
     void lobbyConnectClick(float x, float y);
     void lobbyClick(float x, float y);
@@ -176,6 +178,9 @@ private:
     NetClient net_;
     NetClient lobbyNet_;
     Screen screen_ = Screen::Menu;
+    int uiLang_ = 0;
+    float uiLangRects_[6][4] = {};
+    float btnLang_[4] = {0, 0, 0, 0};
     bool running_ = true;
     bool serverStarted_ = false;
     PROCESS_INFORMATION serverPi_{};
@@ -262,3 +267,4 @@ private:
 };
 
 } // namespace cr
+
