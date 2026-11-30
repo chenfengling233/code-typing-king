@@ -1122,6 +1122,13 @@ function startHackBot(room) {
     if (now < game.startsAt) return;
     const st = game.states.get(room.botId);
     if (!st || now < st.busyUntil || now < st.blockedUntil) return;
+    if (now < (st.botNextAt || 0)) return;
+    if (Math.random() < 0.12) {
+      st.botMistakes = (st.botMistakes || 0) + 1;
+      st.botNextAt = now + 1000 + Math.random() * 2400;
+      return;
+    }
+    st.botNextAt = now + 220 + Math.random() * 650;
     const next = chooseBotHack(room, st);
     if (!next) return;
     startHackCommand(room, players.get(room.botId), next.cmd, next.arg, true);
@@ -1143,6 +1150,13 @@ function startMeleeBots(room) {
     for (const botId of room.botIds) {
       const st = game.states.get(botId);
       if (!st || now < st.busyUntil || now < st.blockedUntil) continue;
+      if (now < (st.botNextAt || 0)) continue;
+      if (Math.random() < 0.1) {
+        st.botMistakes = (st.botMistakes || 0) + 1;
+        st.botNextAt = now + 900 + Math.random() * 2200;
+        continue;
+      }
+      st.botNextAt = now + 200 + Math.random() * 700;
       const next = chooseMeleeBotHack(room, st);
       if (!next) continue;
       startHackCommand(room, players.get(botId), next.cmd, next.arg, true);

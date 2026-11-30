@@ -258,11 +258,15 @@ class HackGame:
             self.alarm_bots = []
             self.log("恢复完成，输入锁定解除")
         if now >= self.next_bot and not self.finished:
-            idx = random.randrange(self.bot_count)
-            gain = random.choice([10, 10, 15, 25, 5])
-            self.bot_scores[idx] += gain
-            self.bot_score += gain
-            self.next_bot = now + random.uniform(3.5, 7.5)
+            if random.random() < 0.12:
+                self.log("NEURO 输入命令出错，重新输入…")
+                self.next_bot = now + random.uniform(1.2, 3.0)
+            else:
+                idx = random.randrange(self.bot_count)
+                gain = random.choice([10, 10, 15, 25, 5])
+                self.bot_scores[idx] += gain
+                self.bot_score += gain
+                self.next_bot = now + random.uniform(3.5, 7.5)
         if self.mode == "melee" and now >= self.next_attack:
             candidates = [path for path, f in self.own_files.items() if not f["deleted"]]
             if candidates:

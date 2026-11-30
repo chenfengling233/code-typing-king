@@ -31,6 +31,7 @@ download /home/secret.dec
 - `solve` 关闭防火墙
 - 端口全破解 + 防火墙关闭后可 `porthack`
 - 破解端口必须输入端口号；不带端口或工具与端口不匹配会被拒绝
+- NEURO 逐键随机节奏、停顿、偶发按错/退格重打；Hacknet AI 也会输错命令重试
 - 加密的 `/home/secret.dec` 需要 `decypher` 后下载
 - 再次破解会重置端口和防火墙
 

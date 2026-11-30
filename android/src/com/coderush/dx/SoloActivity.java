@@ -77,6 +77,10 @@ public class SoloActivity extends Activity {
     private int raceDuration;
     private double aiProgress;
     private double aiWpm;
+    private long aiNextKeyAt;
+    private double aiBaseDelay;
+    private int aiMistakes;
+    private boolean aiDone;
     private int errors;
     private long lastInputAt;
     private int wrongStreak;
@@ -264,7 +268,11 @@ public class SoloActivity extends Activity {
         errors = 0;
         wrongStreak = 0;
         aiProgress = 0;
+        aiMistakes = 0;
+        aiDone = false;
         aiWpm = ("practice".equals(mode) || "racebot".equals(mode)) ? aiWpm() : 0;
+        aiBaseDelay = aiWpm > 0 ? 60000.0 / (aiWpm * 5.0) : 0;
+        aiNextKeyAt = raceStarted + 250 + random.nextInt(700);
         raceText = snippets()[random.nextInt(snippets().length)];
         raceDuration = ("timed".equals(mode) || "racebot".equals(mode)) ? 180000 : 0;
         raceStarted = System.currentTimeMillis();
@@ -347,18 +355,42 @@ public class SoloActivity extends Activity {
             } else {
                 raceTimer.setText("∞");
             }
-            if (aiWpm > 0 && !"practice".equals(mode)) {
-                aiProgress += aiWpm * 5.0 / 60.0 * 0.1;
-                if (aiProgress >= raceText.length()) {
-                    finishRace("NEURO", false);
-                    return;
+            if (aiWpm > 0 && !aiDone) {
+                double typoChance = "easy".equals(diff) ? 0.14
+                        : "hard".equals(diff) ? 0.05 : 0.09;
+                int guard = 0;
+                while (now >= aiNextKeyAt && aiProgress < raceText.length() && guard++ < 20) {
+                    if (random.nextDouble() < typoChance && aiProgress >= 3) {
+                        aiMistakes++;
+                        aiProgress = Math.max(0, aiProgress - 1);
+                        aiNextKeyAt = now + 180 + random.nextInt(420);
+                        break;
+                    }
+                    int idx = (int) aiProgress;
+                    char c = idx < raceText.length() ? raceText.charAt(idx) : ' ';
+                    aiProgress = Math.min(raceText.length(), aiProgress + 1);
+                    double delay = aiBaseDelay * (0.60 + random.nextDouble() * 1.05);
+                    if (c == ' ' || c == ';' || c == ',' || c == '{' || c == '}'
+                            || c == '(' || c == ')' || c == '=') {
+                        delay += 70 + random.nextInt(240);
+                    }
+                    if (random.nextDouble() < 0.05) delay += 250 + random.nextInt(700);
+                    aiNextKeyAt = now + (long) delay;
                 }
-            } else if (aiWpm > 0) {
-                aiProgress = Math.min(raceText.length(), aiProgress + aiWpm * 5.0 / 60.0 * 0.1);
+                if (aiProgress >= raceText.length()) {
+                    if ("racebot".equals(mode)) {
+                        finishRace("NEURO", false);
+                        return;
+                    }
+                    aiDone = true;
+                }
             }
             if (aiWpm > 0) {
-                raceAi.setText("NEURO " + (int) aiWpm + " WPM · "
-                        + (int) Math.min(100, aiProgress * 100 / raceText.length()) + "%");
+                double mins = Math.max(0.01, (now - raceStarted) / 60000.0);
+                int live = (int) Math.round((aiProgress / 5.0) / mins);
+                raceAi.setText("NEURO ~" + (int) aiWpm + " WPM · " + live + " · "
+                        + (int) Math.min(100, aiProgress * 100 / raceText.length()) + "%"
+                        + (aiMistakes > 0 ? " · 失误 " + aiMistakes : ""));
             }
             if ("smart".equals(hintMode) && !hackMode && now - lastInputAt >= 6000
                     && raceInput != null && raceInput.getText().length() < raceText.length()) {
@@ -472,7 +504,8 @@ public class SoloActivity extends Activity {
         alarm = "";
         lockUntil = 0;
         hackStarted = System.currentTimeMillis();
-        lastBotTick = 0;
+        botNextAt = hackStarted + 2200 + random.nextInt(2600);
+        botMistakes = 0;
         ports.clear();
         portLabels.clear();
         portTools.clear();
@@ -606,19 +639,29 @@ public class SoloActivity extends Activity {
             long left = Math.max(0, 180000 - elapsed);
             hackTimer.setText(String.format("%02d:%02d", left / 60000, (left / 1000) % 60));
             if (left <= 0) { endHack("时间到"); return; }
-            if (elapsed / 4000 > lastBotTick) {
-                lastBotTick = elapsed / 4000;
-                int gain = (5 + random.nextInt(20)) * ("easy".equals(diff) ? 1 : "hard".equals(diff) ? 2 : 1);
-                botScore += gain;
-                if ("melee".equals(mode) && random.nextBoolean()) {
-                    List<String> remain = new ArrayList<String>();
-                    for (String f : ownFiles) if (!ownDeleted.contains(f)) remain.add(f);
-                    if (!remain.isEmpty()) {
-                        String f = remain.get(random.nextInt(remain.size()));
-                        ownDeleted.add(f);
-                        lockUntil = System.currentTimeMillis() + 2500;
-                        alarm = "NEURO-" + (1 + random.nextInt(bots)) + " 删除 " + f;
-                        log("!! " + alarm + "；恢复锁定 2.5 秒");
+            long now = System.currentTimeMillis();
+            if (now >= botNextAt) {
+                double typo = "easy".equals(diff) ? 0.18 : "hard".equals(diff) ? 0.07 : 0.12;
+                if (random.nextDouble() < typo) {
+                    botMistakes++;
+                    alarm = "NEURO 输错指令，正在重试";
+                    log("!! NEURO 输入错误，命令重试中…");
+                    botNextAt = now + 1600 + random.nextInt(2600);
+                } else {
+                    int gain = (5 + random.nextInt(20))
+                            * ("easy".equals(diff) ? 1 : "hard".equals(diff) ? 2 : 1);
+                    botScore += gain;
+                    botNextAt = now + 3400 + random.nextInt(4200);
+                    if ("melee".equals(mode) && random.nextBoolean()) {
+                        List<String> remain = new ArrayList<String>();
+                        for (String f : ownFiles) if (!ownDeleted.contains(f)) remain.add(f);
+                        if (!remain.isEmpty()) {
+                            String f = remain.get(random.nextInt(remain.size()));
+                            ownDeleted.add(f);
+                            lockUntil = now + 2500;
+                            alarm = "NEURO-" + (1 + random.nextInt(bots)) + " 删除 " + f;
+                            log("!! " + alarm + "；恢复锁定 2.5 秒");
+                        }
                     }
                 }
                 refreshHackStatus();
@@ -632,7 +675,8 @@ public class SoloActivity extends Activity {
             handler.postDelayed(this, 400);
         }
     };
-    private long lastBotTick = 0;
+    private long botNextAt;
+    private int botMistakes;
     private ScrollView hackLogScroll;
     private boolean logAutoScroll = true;
     private final List<String> hackHistory = new ArrayList<>();
@@ -875,8 +919,9 @@ public class SoloActivity extends Activity {
 
     private void refreshHackStatus() {
         if (hackStatus == null) return;
-        hackStatus.setText("SCORE " + score + " · BOT " + botScore + " · "
-                + (fwSolved ? "FW DOWN" : "FW " + fwAnalyze + "/6")
+        hackStatus.setText("SCORE " + score + " · BOT " + botScore
+                + (botMistakes > 0 ? " · AI失误 " + botMistakes : "")
+                + " · " + (fwSolved ? "FW DOWN" : "FW " + fwAnalyze + "/6")
                 + (lockUntil > System.currentTimeMillis() ? " · LOCK" : "")
                 + (alarm.length() > 0 ? "\nIP " + alarm : ""));
     }

@@ -65,7 +65,19 @@ Hacknet 攻防和 1v8 混战的终端输入框下方有独立的 **「TAB 补全
 - 不依赖手机输入法是否带 Tab 键
 - 点击后自动回到输入框并保持键盘
 
-### 手指拖动上下文与历史
+### 真人化 AI
+
+单机竞速的 NEURO 不再是固定速度：
+
+- 逐键随机间隔
+- 手速波动、短暂停顿、标点/空格停顿
+- 偶发按错并退格重打
+- 实时 WPM、失误次数显示
+- 简单/中等/困难使用不同基础手速与失误率
+
+Hacknet AI 也会随机停顿、输错命令并重试，不再机械地按固定间隔加分。
+
+## 手指拖动与历史
 
 Hacknet 攻防 / 混战的终端日志、竞速代码上下文都支持单指拖动滚动，拖动日志时不会被外层页面抢走。
 
@@ -104,7 +116,7 @@ Hacknet 攻防 / 混战的终端日志、竞速代码上下文都支持单指拖
 ## 构建
 
 - package：`com.coderush.dx`
-- version：1.6（versionCode 7）
+- version：1.7（versionCode 8）
 - minSdk 23 / targetSdk 34
 - Android build-tools + ecj + d8 + aapt2
 - 无 AndroidX、无 WebView、无浏览器资产
