@@ -452,6 +452,9 @@ void App::frame() {
     switch (screen_) {
         case Screen::Lang: drawLang(); break;
         case Screen::Menu: drawMenu(); break;
+        case Screen::RaceMenu: drawRaceMenu(); break;
+        case Screen::Options: drawOptions(); break;
+        case Screen::Melee: drawMelee(); break;
         case Screen::Setup: drawSetup(); break;
         case Screen::LobbyConnect: drawLobbyConnect(); break;
         case Screen::Lobby: drawLobby(); break;
@@ -777,6 +780,9 @@ void App::onMouseDown(float x, float y) {
         return;
     }
     if (screen_ == Screen::Menu) menuClick(x, y);
+    else if (screen_ == Screen::RaceMenu) raceMenuClick(x, y);
+    else if (screen_ == Screen::Options) optionsClick(x, y);
+    else if (screen_ == Screen::Melee) meleeClick(x, y);
     else if (screen_ == Screen::Setup) setupClick(x, y);
     else if (screen_ == Screen::LobbyConnect) lobbyConnectClick(x, y);
     else if (screen_ == Screen::Lobby) lobbyClick(x, y);
@@ -802,14 +808,21 @@ void App::menuClick(float x, float y) {
                 if (music_.active()) music_.toggle();
                 else music_.openDialog(hwnd_);
             } else {
-                // 简化菜单：卡片直接进入对局，不再经过会崩溃的中间 Setup 页面。
-                setupMode_ = c.mode == "melee_setup" ? "melee"
-                    : c.mode == "practice" ? "endless" : c.mode;
-                setupPractice_ = c.mode == "practice";
-                setupLang_ = (setupMode_ == "hack" || setupMode_ == "melee") ? "hacknet" : "mixed";
-                meleeBots_ = std::max(1, std::min(8, meleeBots_));
-                status_ = "正在进入…";
-                startSetup();
+                // 简化菜单：竞速进入语言页，混战进入独立设置页，Hacknet 攻防直接开始。
+                if (c.mode == "melee_setup") {
+                    screen_ = Screen::Melee;
+                } else if (c.mode == "race_menu") {
+                    screen_ = Screen::RaceMenu;
+                } else if (c.mode == "hack") {
+                    setupMode_ = "hack";
+                    setupLang_ = "hacknet";
+                    startSetup();
+                } else {
+                    pendingMode_ = c.mode == "practice" ? "endless" : c.mode;
+                    pendingPractice_ = c.mode == "practice";
+                    setupPractice_ = false;
+                    screen_ = Screen::Options;
+                }
             }
             return;
         }
@@ -992,11 +1005,11 @@ void App::drawLobby() {
     r_.roundRect(rx, ry, rw, 540, 16, PANEL, LINE);
     r_.text(L"创建房间", rx + 24, ry + 18, 220, 26, r_.tiny(), CYAN);
     r_.text(L"房主负责开始；最多 8 人。", rx + 24, ry + 48, rw - 48, 24, r_.tiny(), DIM);
-    static const wchar_t* modeNames[] = {L"无尽竞速", L"限时竞速", L"竞速人机"};
-    static const char* modeIds[] = {"endless", "timed", "racebot"};
+    static const wchar_t* modeNames[] = {L"无尽竞速", L"限时竞速", L"竞速人机", L"Hacknet 攻防", L"Hacknet 混战"};
+    static const char* modeIds[] = {"endless", "timed", "racebot", "hack", "melee"};
     static const wchar_t* langNames[] = {L"混合", L"JavaScript", L"Python", L"Rust", L"C++", L"SQL", L"Bash", L"CSS", L"HTML"};
     static const char* langIds[] = {"mixed", "js", "python", "rust", "cpp", "sql", "bash", "css", "html"};
-    lobbyMode_ = std::max(0, std::min(2, lobbyMode_));
+    lobbyMode_ = std::max(0, std::min(4, lobbyMode_));
     lobbyLang_ = std::max(0, std::min(8, lobbyLang_));
 
     r_.text(L"模式", rx + 24, ry + 96, 100, 24, r_.tiny(), MUTED);
@@ -1031,7 +1044,7 @@ void App::drawLobby() {
     if (lobbyDropdown_ >= 0) {
         bool modeDrop = lobbyDropdown_ == 0;
         float* anchor = modeDrop ? btnLobbyMode_ : btnLobbyLang_;
-        int count = modeDrop ? 3 : 9;
+        int count = modeDrop ? 5 : 9;
         float dh = 38;
         float dy = anchor[1] + anchor[3] + 4;
         r_.roundRect(anchor[0], dy, anchor[2], count * dh + 8, 8, C(0.045f, 0.07f, 0.11f, 1.0f), CYAN);
@@ -1058,7 +1071,7 @@ void App::drawLobby() {
 void App::lobbyClick(float x, float y) {
     auto hit = [&](float* b) { return x >= b[0] && x <= b[0] + b[2] && y >= b[1] && y <= b[1] + b[3]; };
     if (lobbyDropdown_ >= 0) {
-        int count = lobbyDropdown_ == 0 ? 3 : 9;
+        int count = lobbyDropdown_ == 0 ? 5 : 9;
         for (int i = 0; i < count; i++) {
             if (hit(lobbyDropRects_[i])) {
                 if (lobbyDropdown_ == 0) lobbyMode_ = i;
@@ -1080,7 +1093,7 @@ void App::lobbyClick(float x, float y) {
     if (hit(btnLobbyLang_)) { lobbyDropdown_ = 1; return; }
     if (hit(btnLobbyPractice_)) { lobbyPractice_ = !lobbyPractice_; return; }
     if (hit(btnLobbyCreate_)) {
-        static const char* modeIds[] = {"endless", "timed", "racebot"};
+        static const char* modeIds[] = {"endless", "timed", "racebot", "hack", "melee"};
         static const char* langIds[] = {"mixed", "js", "python", "rust", "cpp", "sql", "bash", "css", "html"};
         lobbyNet_.sendLine("CREATE|" + b64encode(lobbyName_ + " 的房间") + "|" +
                            modeIds[lobbyMode_] + "|" + langIds[lobbyLang_] + "|" +
@@ -1121,6 +1134,8 @@ void App::drawRoom() {
     r_.text(L"玩法提示", rx + 24, ly + 174, 220, 26, r_.tiny(), CYAN);
     r_.text(roomMode_ == "endless" ? L"无尽竞速：完成当前代码即获胜。"
            : roomMode_ == "timed" ? L"限时竞速：3 分钟倒计时。"
+           : roomMode_ == "hack" ? L"Hacknet 攻防：scan / probe / crack / porthack。"
+           : roomMode_ == "melee" ? L"Hacknet 混战：多玩家并行渗透，默认 3 AI。"
            : L"竞速人机：与 NEURO 同场，先完成者获胜。",
            rx + 24, ly + 204, rw - 48, 80, r_.small(), MUTED);
 
@@ -1230,30 +1245,22 @@ void App::drawMenu() {
     float ch = 90;
     struct Def { const char* mode; std::wstring title; std::wstring sub; D2D1_COLOR_F color; };
     Def defs[] = {
-        {"endless", T(L"无尽竞速", L"Endless", L"エンドレス", L"무한", L"Infinito", L"Sans fin"),
-         T(L"无总时长，完成即进入休息", L"No total limit; rest after each run", L"時間制限なし、完了後休憩",
-           L"총 시간 제한 없음, 완료 후 휴식", L"Sin límite total; descanso tras cada ronda", L"Sans limite; pause après chaque course"), CYAN},
-        {"practice", T(L"无尽 + AI 陪练", L"Endless + AI practice", L"エンドレス + AI 練習", L"무한 + AI 연습",
-         L"Infinito + práctica IA", L"Sans fin + entraînement IA"),
-         T(L"NEURO 同步敲同一份代码，不计胜负", L"NEURO types the same code; no win/loss", L"NEURO が同じコードを入力、勝敗なし",
-           L"NEURO가 같은 코드를 입력, 승패 없음", L"NEURO escribe el mismo código; sin ganador", L"NEURO tape le même code ; sans gagnant"), LIME},
-        {"timed", T(L"限时竞速", L"Timed race", L"タイムレース", L"시간 제한", L"Contrarreloj", L"Chrono"),
-         T(L"3 分钟倒计时", L"3-minute countdown", L"3 分間のタイム", L"3분 카운트다운", L"Cuenta atrás de 3 minutos", L"Compte à rebours de 3 min"), AMBER},
-        {"racebot", T(L"竞速人机", L"Race vs AI", L"AI レース", L"AI 레이스", L"Carrera vs IA", L"Course vs IA"),
-         T(L"1v1 NEURO，真人节奏与失误", L"1v1 NEURO with human pace and typos", L"1v1 NEURO、人間らしい速度とミス",
-           L"1v1 NEURO, 인간 같은 속도와 실수", L"1v1 NEURO con ritmo humano y errores", L"1v1 NEURO, rythme humain et fautes"), PURPLE},
+        {"race_menu", T(L"竞速挑战", L"Race challenges", L"競速チャレンジ", L"레이스 챌린지", L"Desafíos de carrera", L"Défis de course"),
+         T(L"无尽 / 限时 / 竞速人机 / AI 陪练", L"Endless / timed / vs AI / practice", L"エンドレス / タイム / AI レース / 練習",
+           L"무한 / 시간 제한 / AI 레이스 / 연습", L"Infinito / contrarreloj / vs IA / práctica", L"Sans fin / chrono / vs IA / entraînement"), CYAN},
+        {"melee_setup", T(L"Hacknet 混战", L"Hacknet melee", L"Hacknet 乱戦", L"Hacknet 난전", L"Melee Hacknet", L"Mêlée Hacknet"),
+         T(L"AI 数量 / 阵营可调", L"Adjust AI count and factions", L"AI 数と陣営を調整", L"AI 수와 진영 조정",
+           L"Ajustar IA y facciones", L"Régler IA et factions"), PINK},
         {"hack", T(L"Hacknet 攻防", L"Hacknet battle", L"Hacknet 攻防", L"Hacknet 공방", L"Batalla Hacknet", L"Bataille Hacknet"),
          T(L"scan / probe / crack / porthack", L"scan / probe / crack / porthack", L"scan / probe / crack / porthack",
-           L"scan / probe / crack / porthack", L"scan / probe / crack / porthack", L"scan / probe / crack / porthack"), PINK},
-        {"melee_setup", T(L"Hacknet 混战", L"Hacknet melee", L"Hacknet 乱戦", L"Hacknet 난전", L"Melee Hacknet", L"Mêlée Hacknet"),
-         T(L"1–8 AI 与阵营", L"1–8 AI and factions", L"1–8 AI と陣営", L"1–8 AI와 진영", L"1–8 IA y facciones", L"1–8 IA et factions"), PINK},
+           L"scan / probe / crack / porthack", L"scan / probe / crack / porthack", L"scan / probe / crack / porthack"), PURPLE},
         {"music", T(L"本地音乐", L"Local music", L"ローカル音楽", L"로컬 음악", L"Música local", L"Musique locale"),
          T(L"选择本地音频播放", L"Play local audio", L"ローカル音声を再生", L"로컬 오디오 재생", L"Reproducir audio local", L"Lire un audio local"), LIME},
         {"exit", T(L"退出游戏", L"Exit", L"終了", L"종료", L"Salir", L"Quitter"),
          T(L"关闭游戏与 Python 主机", L"Close game and Python host", L"ゲームと Python ホストを終了",
            L"게임과 Python 호스트 종료", L"Cerrar el juego y el host Python", L"Fermer le jeu et l’hôte Python"), DIM},
     };
-    for (int i = 0; i < 8; i++) {
+    for (int i = 0; i < 5; i++) {
         int col = i % 2, row = i / 2;
         Card c;
         c.x = left + col * (cw + gap);
@@ -1283,6 +1290,144 @@ int matchedPrefix(const std::wstring& text, const std::wstring& typed) {
     size_t i = 0;
     while (i < typed.size() && i < text.size() && typed[i] == text[i]) i++;
     return (int)i;
+}
+
+void App::drawRaceMenu() {
+    float w = r_.width();
+    r_.text(L"竞速挑战 / RACE", 60, 64, w - 120, 52, r_.h1(), TEXT);
+    r_.text(L"选择玩法后进入语言选项页", 62, 128, w - 124, 28, r_.small(), MUTED);
+    struct Def { const char* mode; const wchar_t* title; const wchar_t* sub; D2D1_COLOR_F color; };
+    Def defs[] = {
+        {"endless", L"无尽竞速", L"无总时长，完成即休息", CYAN},
+        {"timed", L"限时竞速", L"3 分钟倒计时", AMBER},
+        {"racebot", L"竞速人机", L"1v1 NEURO，真人节奏与失误", PURPLE},
+        {"practice", L"AI 陪练", L"同步敲代码，不计胜负", LIME},
+    };
+    cards_.clear();
+    float left = 60, top = 200, gap = 14, cw = (w - 120 - gap) / 2, ch = 110;
+    for (int i = 0; i < 4; i++) {
+        int col = i % 2, row = i / 2;
+        Card c;
+        c.x = left + col * (cw + gap); c.y = top + row * (ch + gap);
+        c.w = cw; c.h = ch; c.mode = defs[i].mode;
+        c.title = defs[i].title; c.sub = defs[i].sub; c.accent = defs[i].color;
+        cards_.push_back(c);
+        bool hover = mouseX_ >= c.x && mouseX_ <= c.x + c.w && mouseY_ >= c.y && mouseY_ <= c.y + c.h;
+        r_.roundRect(c.x, c.y, c.w, c.h, 12, hover ? C(0.08f, 0.13f, 0.20f) : PANEL, hover ? c.accent : LINE);
+        r_.fillRect(c.x, c.y, 4, c.h, c.accent);
+        r_.text(c.title, c.x + 22, c.y + 16, c.w - 40, 32, r_.ui(), TEXT);
+        r_.text(c.sub, c.x + 22, c.y + 56, c.w - 40, 30, r_.tiny(), MUTED);
+    }
+    r_.text(L"ESC 返回主页", 60, 470, w - 120, 24, r_.tiny(), DIM);
+}
+
+void App::raceMenuClick(float x, float y) {
+    for (auto& c : cards_) {
+        if (x >= c.x && x <= c.x + c.w && y >= c.y && y <= c.y + c.h) {
+            pendingMode_ = c.mode == "practice" ? "endless" : c.mode;
+            pendingPractice_ = c.mode == "practice";
+            setupPractice_ = false;
+            screen_ = Screen::Options;
+            return;
+        }
+    }
+}
+
+void App::drawOptions() {
+    float w = r_.width(), h = r_.height();
+    r_.text(L"竞速挑战 / RACE", 60, 64, w - 120, 52, r_.h1(), TEXT);
+    std::wstring mode = pendingMode_ == "timed" ? L"限时竞速" :
+        pendingMode_ == "racebot" ? L"竞速人机" :
+        pendingPractice_ ? L"无尽 + AI 陪练" : L"无尽竞速";
+    r_.text(mode, 62, 122, w - 124, 36, r_.h2(), CYAN);
+    r_.text(L"选择代码语言，然后开始；不再经过旧配置页。", 62, 166, w - 124, 26, r_.small(), MUTED);
+
+    static const wchar_t* names[9] = {L"混合", L"JavaScript", L"Python", L"Rust", L"C++", L"SQL", L"Bash", L"CSS", L"HTML"};
+    static const char* ids[9] = {"mixed", "js", "python", "rust", "cpp", "sql", "bash", "css", "html"};
+    float left = 60, top = 220, bw = (w - 120 - 24) / 3, bh = 64;
+    for (int i = 0; i < 9; i++) {
+        int col = i % 3, row = i / 3;
+        float x = left + col * (bw + 12), y = top + row * (bh + 12);
+        langRects_[i][0] = x; langRects_[i][1] = y; langRects_[i][2] = bw; langRects_[i][3] = bh;
+        bool selected = setupLang_ == ids[i];
+        bool hover = mouseX_ >= x && mouseX_ <= x + bw && mouseY_ >= y && mouseY_ <= y + bh;
+        r_.roundRect(x, y, bw, bh, 10, selected || hover ? C(0.08f, 0.13f, 0.20f) : PANEL, selected ? CYAN : LINE);
+        r_.text(names[i], x, y, bw, bh, r_.ui(), selected ? CYAN : TEXT,
+                DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
+    }
+    btnMeleeStart_[0] = 60; btnMeleeStart_[1] = top + 3 * (bh + 12) + 24;
+    btnMeleeStart_[2] = 300; btnMeleeStart_[3] = 52;
+    btnMeleeBack_[0] = 380; btnMeleeBack_[1] = btnMeleeStart_[1];
+    btnMeleeBack_[2] = 180; btnMeleeBack_[3] = 52;
+    r_.roundRect(btnMeleeStart_[0], btnMeleeStart_[1], 300, 52, 10, LIME, LIME);
+    r_.text(L"开始挑战", btnMeleeStart_[0], btnMeleeStart_[1], 300, 52, r_.ui(), C(0.02f, 0.08f, 0.04f),
+            DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
+    r_.roundRect(btnMeleeBack_[0], btnMeleeBack_[1], 180, 52, 10, PANEL, LINE);
+    r_.text(L"返回", btnMeleeBack_[0], btnMeleeBack_[1], 180, 52, r_.ui(), MUTED,
+            DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
+    r_.text(L"ESC 返回；Hacknet 使用独立模块。", 60, h - 44, w - 120, 24, r_.tiny(), DIM);
+}
+
+void App::optionsClick(float x, float y) {
+    auto hit = [&](float* b) { return x >= b[0] && x <= b[0] + b[2] && y >= b[1] && y <= b[1] + b[3]; };
+    static const char* ids[9] = {"mixed", "js", "python", "rust", "cpp", "sql", "bash", "css", "html"};
+    for (int i = 0; i < 9; i++) {
+        if (x >= langRects_[i][0] && x <= langRects_[i][0] + langRects_[i][2] &&
+            y >= langRects_[i][1] && y <= langRects_[i][1] + langRects_[i][3]) {
+            setupLang_ = ids[i];
+            return;
+        }
+    }
+    if (hit(btnMeleeBack_)) { screen_ = Screen::Menu; return; }
+    if (hit(btnMeleeStart_)) {
+        setupMode_ = pendingMode_;
+        setupPractice_ = pendingPractice_;
+        status_ = "正在进入…";
+        startSetup();
+    }
+}
+
+void App::drawMelee() {
+    float w = r_.width();
+    r_.text(L"Hacknet 混战 / MELEE", 60, 64, w - 120, 52, r_.h1(), TEXT);
+    r_.text(L"本地混战：1 名玩家 + AI；联机混战在联机大厅创建", 62, 128, w - 124, 30, r_.small(), MUTED);
+    r_.text(L"AI 数量", 62, 230, 200, 30, r_.ui(), CYAN);
+    r_.text(std::to_wstring(meleeBots_), 300, 214, 80, 54, r_.h1(), TEXT, DWRITE_TEXT_ALIGNMENT_CENTER);
+    btnMinus_[0] = 410; btnMinus_[1] = 224; btnMinus_[2] = 64; btnMinus_[3] = 48;
+    btnPlus_[0] = 486; btnPlus_[1] = 224; btnPlus_[2] = 64; btnPlus_[3] = 48;
+    r_.roundRect(btnMinus_[0], btnMinus_[1], 64, 48, 9, PANEL, LINE);
+    r_.text(L"−", btnMinus_[0], btnMinus_[1], 64, 48, r_.h2(), TEXT, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
+    r_.roundRect(btnPlus_[0], btnPlus_[1], 64, 48, 9, PANEL, LINE);
+    r_.text(L"+", btnPlus_[0], btnPlus_[1], 64, 48, r_.h2(), TEXT, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
+    r_.text(L"阵营", 62, 320, 200, 30, r_.ui(), CYAN);
+    btnFaction_[0] = 300; btnFaction_[1] = 312; btnFaction_[2] = 240; btnFaction_[3] = 48;
+    r_.roundRect(btnFaction_[0], btnFaction_[1], 240, 48, 9, PANEL, LINE);
+    std::wstring fs = meleeFactions_ == 0 ? L"不组阵营" : std::to_wstring(meleeFactions_) + L" 阵营";
+    r_.text(fs, btnFaction_[0], btnFaction_[1], 240, 48, r_.ui(), TEXT,
+            DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
+    btnMeleeStart_[0] = 62; btnMeleeStart_[1] = 410; btnMeleeStart_[2] = 280; btnMeleeStart_[3] = 52;
+    btnMeleeBack_[0] = 360; btnMeleeBack_[1] = 410; btnMeleeBack_[2] = 180; btnMeleeBack_[3] = 52;
+    r_.roundRect(btnMeleeStart_[0], btnMeleeStart_[1], 280, 52, 10, PINK, PINK);
+    r_.text(L"开始混战", btnMeleeStart_[0], btnMeleeStart_[1], 280, 52, r_.ui(), TEXT,
+            DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
+    r_.roundRect(btnMeleeBack_[0], btnMeleeBack_[1], 180, 52, 10, PANEL, LINE);
+    r_.text(L"返回", btnMeleeBack_[0], btnMeleeBack_[1], 180, 52, r_.ui(), MUTED,
+            DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
+}
+
+void App::meleeClick(float x, float y) {
+    auto hit = [&](float* b) { return x >= b[0] && x <= b[0] + b[2] && y >= b[1] && y <= b[1] + b[3]; };
+    if (hit(btnMinus_)) { meleeBots_ = std::max(1, meleeBots_ - 1); return; }
+    if (hit(btnPlus_)) { meleeBots_ = std::min(8, meleeBots_ + 1); return; }
+    if (hit(btnFaction_)) { meleeFactions_ = meleeFactions_ == 0 ? 2 : meleeFactions_ == 2 ? 3 : 0; return; }
+    if (hit(btnMeleeBack_)) { screen_ = Screen::Menu; return; }
+    if (hit(btnMeleeStart_)) {
+        setupMode_ = "melee";
+        setupLang_ = "hacknet";
+        setupPractice_ = false;
+        status_ = "正在进入…";
+        startSetup();
+    }
 }
 
 void App::drawSetup() {

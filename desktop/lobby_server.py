@@ -17,6 +17,7 @@ import traceback
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from game.race import RaceGame
+from game.hack import HackGame
 
 LOCK = threading.RLock()
 CLIENTS = {}
@@ -75,6 +76,7 @@ class Room:
         self.members = []
         self.status = "idle"
         self.game = None
+        self.games = {}
         self.players = {}
         self.votes = set()
         self.started = 0.0
@@ -130,11 +132,23 @@ def start_room(room):
     if not room.members:
         return
     mode = room.mode
-    game_mode = "practice" if room.practice and mode == "endless" else mode
-    room.game = RaceGame(game_mode, room.lang)
     room.status = "playing"
     room.votes.clear()
     room.players = {}
+    if mode in ("hack", "melee"):
+        room.games = {}
+        bots = 3 if mode == "melee" else 1
+        for cid in room.members:
+            game = HackGame(mode, bots, 0)
+            room.games[cid] = game
+            c = CLIENTS.get(cid)
+            if c:
+                c.send("HACK_START|" + "|".join(game.start_fields()))
+        send_room_state(room)
+        log("room %d start %s" % (room.rid, mode))
+        return
+    game_mode = "practice" if room.practice and mode == "endless" else mode
+    room.game = RaceGame(game_mode, room.lang)
     for cid in room.members:
         room.players[cid] = {"typed": "", "keys": 0, "errors": 0, "matched": 0, "done": False, "wpm": 0}
     payload = "RACE_START|" + "|".join(room.game.start_fields())
@@ -150,10 +164,16 @@ def end_room(room, winner, reason):
     if room.status != "playing":
         return
     room.status = "results"
-    for cid in room.members:
-        c = CLIENTS.get(cid)
-        if c:
-            c.send("RACE_END|%s|%s" % (b64(winner), b64(reason)))
+    if room.games:
+        for cid, game in room.games.items():
+            c = CLIENTS.get(cid)
+            if c:
+                c.send("HACK_END|" + "|".join(game.end_fields()))
+    else:
+        for cid in room.members:
+            c = CLIENTS.get(cid)
+            if c:
+                c.send("RACE_END|%s|%s" % (b64(winner), b64(reason)))
     send_room_state(room)
     log("room %d end %s %s" % (room.rid, winner, reason))
 
@@ -196,7 +216,7 @@ def handle(c, line):
     elif cmd == "CREATE" and len(parts) >= 5:
         if c.room_id:
             leave_room(c, False)
-        mode = parts[2] if parts[2] in ("endless", "timed", "racebot") else "endless"
+        mode = parts[2] if parts[2] in ("endless", "timed", "racebot", "hack", "melee") else "endless"
         lang = parts[3] if parts[3] else "mixed"
         practice = parts[4] == "1" and mode == "endless"
         max_players = 8
@@ -269,6 +289,17 @@ def handle(c, line):
         if matched >= len(room.game.text) and len(room.game.text) > 0:
             p["done"] = True
             end_room(room, c.name, "finish")
+    elif cmd == "HACK":
+        room = ROOMS.get(c.room_id)
+        if not room or room.status != "playing" or not room.games:
+            return
+        game = room.games.get(c.cid)
+        if not game or len(parts) < 2:
+            return
+        game.execute(unb64(parts[1]))
+        c.send("HACK_STATE|" + "|".join(game.state_fields(time.monotonic())))
+        if game.finished:
+            end_room(room, c.name, game.reason or "finish")
     elif cmd == "RESTART":
         room = ROOMS.get(c.room_id)
         if not room or room.status != "results":
@@ -321,7 +352,20 @@ def tick_loop():
         with LOCK:
             now = time.monotonic()
             for room in list(ROOMS.values()):
-                if room.status != "playing" or not room.game:
+                if room.status != "playing":
+                    continue
+                if room.games:
+                    ended = False
+                    for cid, game in list(room.games.items()):
+                        game.tick(now)
+                        c = CLIENTS.get(cid)
+                        if c:
+                            c.send("HACK_STATE|" + "|".join(game.state_fields(now)))
+                        if game.finished and not ended:
+                            end_room(room, c.name if c else "—", game.reason or "finish")
+                            ended = True
+                    continue
+                if not room.game:
                     continue
                 room.game.tick(now)
                 if room.game.finished:

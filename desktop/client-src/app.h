@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 #include <windows.h>
 #include <string>
 #include <vector>
@@ -9,7 +9,7 @@
 
 namespace cr {
 
-enum class Screen { Lang, Menu, Race, Hack, Results, Setup, LobbyConnect, Lobby, Room };
+enum class Screen { Lang, Menu, Race, Hack, Results, RaceMenu, Options, Melee, Setup, LobbyConnect, Lobby, Room };
 
 struct RoomInfo {
     int id = 0;
@@ -140,6 +140,9 @@ private:
 
     void drawMenu();
     void drawLang();
+    void drawRaceMenu();
+    void drawOptions();
+    void drawMelee();
     void drawSetup();
     void drawLobbyConnect();
     void drawLobby();
@@ -154,6 +157,9 @@ private:
 
     void menuClick(float x, float y);
     void langClick(float x, float y);
+    void raceMenuClick(float x, float y);
+    void optionsClick(float x, float y);
+    void meleeClick(float x, float y);
     void setupClick(float x, float y);
     void lobbyConnectClick(float x, float y);
     void lobbyClick(float x, float y);
@@ -238,6 +244,8 @@ private:
     std::string setupMode_ = "endless";
     std::string setupLang_ = "mixed";
     bool setupPractice_ = false;
+    std::string pendingMode_ = "endless";
+    bool pendingPractice_ = false;
     int meleeBots_ = 3;
     int meleeFactions_ = 0;
     std::string hintMode_ = "smart";
