@@ -302,3 +302,7 @@ main {
   .mts-tip { display: none; }
 }
 
+
+/* Keep the mobile typing slot visible even if desktop rules load late. */
+.mobile-typing-slot { display: block !important; visibility: visible !important; }
+.mts-enter { display: block; margin-top: 4px; color: var(--amber); font-family: var(--mono); }

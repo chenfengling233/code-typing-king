@@ -1611,6 +1611,15 @@
   }
 
   if (els.mobileInput) {
+    els.mobileInput.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter' || e.isComposing) return;
+      e.preventDefault();
+      const input = els.mobileInput;
+      const start = typeof input.selectionStart === 'number' ? input.selectionStart : input.value.length;
+      const end = typeof input.selectionEnd === 'number' ? input.selectionEnd : start;
+      try { input.setRangeText('\n', start, end, 'end'); } catch (_) { input.value = input.value.slice(0, start) + '\n' + input.value.slice(end); }
+      syncMobileInput();
+    });
     els.mobileInput.addEventListener('compositionstart', () => { mobileComposing = true; });
     els.mobileInput.addEventListener('compositionend', () => {
       mobileComposing = false;

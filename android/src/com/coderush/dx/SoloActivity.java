@@ -328,9 +328,12 @@ public class SoloActivity extends Activity {
         TextView label = text("打字槽（手机输入）", 12, CYAN);
         label.setPadding(0, dp(10), 0, dp(5));
         column.addView(label);
-        raceInput = inputSlot("在这里输入上面的代码…");
+        raceInput = codeInputSlot("在这里输入上面的代码…");
         column.addView(raceInput, new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, dp(58)));
+                LinearLayout.LayoutParams.MATCH_PARENT, dp(76)));
+        TextView enterHint = text("打字槽 · Enter / 回车 = 换行", 10, AMBER);
+        enterHint.setPadding(dp(2), dp(4), 0, dp(2));
+        column.addView(enterHint);
         raceHint = text("下一键：" + display(raceText.charAt(0)), 11, DIM);
         raceHint.setPadding(0, dp(7), 0, 0);
         column.addView(raceHint);
@@ -988,6 +991,29 @@ public class SoloActivity extends Activity {
     }
 
     // ------------------------------------------------------------ ui helpers
+    private EditText codeInputSlot(String hint) {
+        EditText input = new EditText(this);
+        input.setTextSize(18);
+        input.setTextColor(TEXT);
+        input.setTypeface(mono());
+        input.setHint(hint);
+        input.setHintTextColor(DIM);
+        input.setSingleLine(false);
+        input.setHorizontallyScrolling(false);
+        input.setMinLines(2);
+        input.setMaxLines(4);
+        input.setGravity(android.view.Gravity.TOP | android.view.Gravity.START);
+        input.setImeOptions(EditorInfo.IME_ACTION_NONE);
+        input.setInputType(android.text.InputType.TYPE_CLASS_TEXT
+                | android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE
+                | android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
+                | android.text.InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD);
+        input.setBackground(bg(PANEL2, CYAN, 10));
+        input.setPadding(dp(12), dp(10), dp(12), dp(10));
+        input.setVisibility(android.view.View.VISIBLE);
+        return input;
+    }
+
     private EditText inputSlot(String hint) {
         EditText input = new EditText(this);
         input.setTextSize(18);

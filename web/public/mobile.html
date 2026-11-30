@@ -2581,6 +2581,10 @@ main {
 }
 
 
+/* Keep the mobile typing slot visible even if desktop rules load late. */
+.mobile-typing-slot { display: block !important; visibility: visible !important; }
+.mts-enter { display: block; margin-top: 4px; color: var(--amber); font-family: var(--mono); }
+
 </style>
 </head>
 <body>
@@ -2851,7 +2855,7 @@ main {
       <textarea id="mobileTypeInput" rows="2" inputmode="text" autocomplete="off"
                 autocorrect="off" autocapitalize="off" spellcheck="false"
                 placeholder="在这里输入上面的代码…"></textarea>
-      <div class="mts-tip">点击打字槽唤起手机键盘；不要点击代码区。</div>
+      <div class="mts-tip">点击打字槽唤起手机键盘；不要点击代码区。<span class="mts-enter">Enter ↵ = 换行</span></div>
     </div>
 
     <div id="typingAid" class="typing-aid hidden">
@@ -5032,6 +5036,15 @@ main {
   }
 
   if (els.mobileInput) {
+    els.mobileInput.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter' || e.isComposing) return;
+      e.preventDefault();
+      const input = els.mobileInput;
+      const start = typeof input.selectionStart === 'number' ? input.selectionStart : input.value.length;
+      const end = typeof input.selectionEnd === 'number' ? input.selectionEnd : start;
+      try { input.setRangeText('\n', start, end, 'end'); } catch (_) { input.value = input.value.slice(0, start) + '\n' + input.value.slice(end); }
+      syncMobileInput();
+    });
     els.mobileInput.addEventListener('compositionstart', () => { mobileComposing = true; });
     els.mobileInput.addEventListener('compositionend', () => {
       mobileComposing = false;
