@@ -122,6 +122,16 @@
     if (m) m.remove();
   }
 
+  function storedLang() {
+    try { return localStorage.getItem('cr_ui_lang'); } catch (_) { return null; }
+  }
+  function saveLang(code) {
+    try { localStorage.setItem('cr_ui_lang', code); } catch (_) {}
+  }
+  function clearLang() {
+    try { localStorage.removeItem('cr_ui_lang'); } catch (_) {}
+  }
+
   function open(force) {
     close();
     const modal = document.createElement('div');
@@ -155,7 +165,7 @@
     modal.addEventListener('click', (e) => { if (e.target === modal && !force) close(); });
     modal.append(card);
     document.body.append(modal);
-    if (force) localStorage.removeItem('cr_ui_lang');
+    if (force) clearLang();
   }
 
   const I18n = {
@@ -168,13 +178,13 @@
     setLang(code) {
       if (!LANGS.some((x) => x[0] === code)) code = 'en';
       this.lang = code;
-      localStorage.setItem('cr_ui_lang', code);
+      saveLang(code);
       document.querySelectorAll('#langModal').forEach((x) => x.remove());
       apply(document.body);
       window.dispatchEvent(new CustomEvent('cr-lang', { detail: code }));
     },
     boot() {
-      const stored = localStorage.getItem('cr_ui_lang');
+      const stored = storedLang();
       const single = Boolean(window.__SINGLE_FILE__);
       if (stored) {
         this.lang = stored;
@@ -183,7 +193,7 @@
         open(true);
       } else {
         this.lang = detect();
-        localStorage.setItem('cr_ui_lang', this.lang);
+        saveLang(this.lang);
         apply(document.body);
       }
       const top = document.querySelector('.top-actions');
