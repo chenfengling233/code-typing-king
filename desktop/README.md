@@ -82,8 +82,10 @@ download /home/secret.dec
 - 使用 GitHub OAuth Device Flow 登录
 - 不读取浏览器 Cookie，不保存账号密码
 - 登录 token 仅保存在本机 `%LOCALAPPDATA%\CodeTypingKing`
-- 登录后可创建仓库并把 `代码打字王-开源` 源码推送到 GitHub
 - 窗口会自动显示授权代码并打开 GitHub 授权页
+- **所有者模式**：GitHub 账号为仓库所有者，且本机 `owner.license` 授权文件校验通过时，才能更新 `chenfengling233/code-typing-king`
+- **辅助上传模式**：其他用户只能登录并上传到自己填写的目标仓库，不能调用受保护仓库
+- 受保护仓库需要双重校验：所有者账号 + 本机授权文件
 
 ## 字体与图标
 

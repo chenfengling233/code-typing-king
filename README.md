@@ -52,16 +52,38 @@ download /home/secret.dec
 - 图标：终端 `>_` + 网络连线 + `</>`，表达 Hacknet 继承 + 联机
 - APK 使用独立键帽图标，与桌面同族
 
-## GitHub 登录窗口
+## GitHub 登录窗口与仓库权限
 
 桌面版文件夹中的 `GitHub发布.bat` 会打开 GitHub OAuth Device Flow 登录窗口：
 
 - 显示设备授权代码并打开 GitHub 授权页
 - 不读取浏览器 Cookie，不保存账号密码
 - 授权 token 仅保存在本机
-- 登录后可创建仓库并推送本源码目录
+- 登录后可更新受保护仓库，或上传到自己的指定仓库
 
-完整推送说明见 `PUSH-GITHUB.md`。
+### 受保护仓库
+
+`chenfengling233/code-typing-king` 只允许以下条件同时满足时操作：
+
+1. GitHub 登录账号是仓库所有者；
+2. 本机存在 `owner.license` 授权文件；
+3. 授权文件的机器 ID 和授权 token 哈希校验通过。
+
+其他用户打开工具时自动进入**辅助上传模式**：
+
+- 只能登录自己的 GitHub 账号
+- 只能上传到自己填写、且有权限的目标仓库
+- 不能调用受保护仓库
+- 强行填写受保护仓库会被拒绝
+
+本机授权文件位于：
+
+```text
+%LOCALAPPDATA%\CodeTypingKing\owner.license
+```
+
+它不包含在源码或发行包中。GitHub 服务端的仓库权限仍是最终边界：非所有者即使修改客户端，也无法用自己的 token 写入受保护仓库。
+
 
 ## 构建
 
