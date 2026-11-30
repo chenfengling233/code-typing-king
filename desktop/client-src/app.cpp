@@ -1024,10 +1024,10 @@ void App::drawLobby() {
     r_.text(L"房主负责开始；最多 8 人。", rx + 24, ry + 48, rw - 48, 24, r_.tiny(), DIM);
     static const wchar_t* modeNames[] = {L"无尽竞速", L"限时竞速", L"竞速人机", L"Hacknet 攻防", L"Hacknet 混战"};
     static const char* modeIds[] = {"endless", "timed", "racebot", "hack", "melee"};
-    static const wchar_t* langNames[] = {L"混合", L"JavaScript", L"Python", L"Rust", L"C++", L"SQL", L"Bash", L"CSS", L"HTML"};
-    static const char* langIds[] = {"mixed", "js", "python", "rust", "cpp", "sql", "bash", "css", "html"};
+    static const wchar_t* langNames[] = {L"混合", L"JavaScript", L"Python", L"Rust", L"C++", L"SQL", L"Bash", L"Hacknet", L"CSS", L"HTML"};
+    static const char* langIds[] = {"mixed", "js", "python", "rust", "cpp", "sql", "bash", "hacknet", "css", "html"};
     lobbyMode_ = std::max(0, std::min(4, lobbyMode_));
-    lobbyLang_ = std::max(0, std::min(8, lobbyLang_));
+    lobbyLang_ = std::max(0, std::min(9, lobbyLang_));
 
     r_.text(L"模式", rx + 24, ry + 96, 100, 24, r_.tiny(), MUTED);
     btnLobbyMode_[0] = rx + 24; btnLobbyMode_[1] = ry + 122; btnLobbyMode_[2] = rw - 48; btnLobbyMode_[3] = 46;
@@ -1074,7 +1074,7 @@ void App::drawLobby() {
     if (lobbyDropdown_ >= 0) {
         bool modeDrop = lobbyDropdown_ == 0;
         float* anchor = modeDrop ? btnLobbyMode_ : btnLobbyLang_;
-        int count = modeDrop ? 5 : 9;
+        int count = modeDrop ? 5 : 10;
         float dh = 38;
         float dy = anchor[1] + anchor[3] + 4;
         r_.roundRect(anchor[0], dy, anchor[2], count * dh + 8, 8, C(0.045f, 0.07f, 0.11f, 1.0f), CYAN);
@@ -1101,7 +1101,7 @@ void App::drawLobby() {
 void App::lobbyClick(float x, float y) {
     auto hit = [&](float* b) { return x >= b[0] && x <= b[0] + b[2] && y >= b[1] && y <= b[1] + b[3]; };
     if (lobbyDropdown_ >= 0) {
-        int count = lobbyDropdown_ == 0 ? 5 : 9;
+        int count = lobbyDropdown_ == 0 ? 5 : 10;
         for (int i = 0; i < count; i++) {
             if (hit(lobbyDropRects_[i])) {
                 if (lobbyDropdown_ == 0) lobbyMode_ = i;
@@ -1126,7 +1126,7 @@ void App::lobbyClick(float x, float y) {
     if (hit(btnLobbyPractice_)) { lobbyPractice_ = !lobbyPractice_; return; }
     if (hit(btnLobbyCreate_)) {
         static const char* modeIds[] = {"endless", "timed", "racebot", "hack", "melee"};
-        static const char* langIds[] = {"mixed", "js", "python", "rust", "cpp", "sql", "bash", "css", "html"};
+        static const char* langIds[] = {"mixed", "js", "python", "rust", "cpp", "sql", "bash", "hacknet", "css", "html"};
         std::string m = modeIds[lobbyMode_];
         int ai = m == "melee" ? lobbyAi_ : (m == "hack" ? 1 : 0);
         int fac = m == "melee" ? lobbyFactions_ : 0;
@@ -1497,11 +1497,11 @@ void App::drawOptions() {
     r_.text(mode, 62, 122, w - 124, 36, r_.h2(), CYAN);
     r_.text(L"选择代码语言，然后开始；不再经过旧配置页。", 62, 166, w - 124, 26, r_.small(), MUTED);
 
-    static const wchar_t* names[9] = {L"混合", L"JavaScript", L"Python", L"Rust", L"C++", L"SQL", L"Bash", L"CSS", L"HTML"};
-    static const char* ids[9] = {"mixed", "js", "python", "rust", "cpp", "sql", "bash", "css", "html"};
-    float left = 60, top = 220, bw = (w - 120 - 24) / 3, bh = 64;
-    for (int i = 0; i < 9; i++) {
-        int col = i % 3, row = i / 3;
+    static const wchar_t* names[10] = {L"混合", L"JavaScript", L"Python", L"Rust", L"C++", L"SQL", L"Bash", L"Hacknet", L"CSS", L"HTML"};
+    static const char* ids[10] = {"mixed", "js", "python", "rust", "cpp", "sql", "bash", "hacknet", "css", "html"};
+    float left = 60, top = 220, bw = (w - 120 - 48) / 5, bh = 64;
+    for (int i = 0; i < 10; i++) {
+        int col = i % 5, row = i / 5;
         float x = left + col * (bw + 12), y = top + row * (bh + 12);
         langRects_[i][0] = x; langRects_[i][1] = y; langRects_[i][2] = bw; langRects_[i][3] = bh;
         bool selected = setupLang_ == ids[i];
@@ -1510,7 +1510,7 @@ void App::drawOptions() {
         r_.text(names[i], x, y, bw, bh, r_.ui(), selected ? CYAN : TEXT,
                 DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
     }
-    btnMeleeStart_[0] = 60; btnMeleeStart_[1] = top + 3 * (bh + 12) + 24;
+    btnMeleeStart_[0] = 60; btnMeleeStart_[1] = top + 2 * (bh + 12) + 24;
     btnMeleeStart_[2] = 300; btnMeleeStart_[3] = 52;
     btnMeleeBack_[0] = 380; btnMeleeBack_[1] = btnMeleeStart_[1];
     btnMeleeBack_[2] = 180; btnMeleeBack_[3] = 52;
@@ -1525,8 +1525,8 @@ void App::drawOptions() {
 
 void App::optionsClick(float x, float y) {
     auto hit = [&](float* b) { return x >= b[0] && x <= b[0] + b[2] && y >= b[1] && y <= b[1] + b[3]; };
-    static const char* ids[9] = {"mixed", "js", "python", "rust", "cpp", "sql", "bash", "css", "html"};
-    for (int i = 0; i < 9; i++) {
+    static const char* ids[10] = {"mixed", "js", "python", "rust", "cpp", "sql", "bash", "hacknet", "css", "html"};
+    for (int i = 0; i < 10; i++) {
         if (x >= langRects_[i][0] && x <= langRects_[i][0] + langRects_[i][2] &&
             y >= langRects_[i][1] && y <= langRects_[i][1] + langRects_[i][3]) {
             setupLang_ = ids[i];

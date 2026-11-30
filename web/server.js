@@ -11,6 +11,7 @@ const path = require('path');
 const os = require('os');
 const { attachWS } = require('./lib/ws');
 const content = require('./lib/content');
+const generator = require('./lib/generator');
 
 const BASE_PORT = Number(process.env.PORT) || 3000;
 const COUNTDOWN_MS = Math.max(600, Number(process.env.COUNTDOWN_MS) || 3200);
@@ -951,7 +952,7 @@ function beginRoomGame(room, actorId) {
   room.status = 'playing';
 
   if (room.mode === 'race' || room.mode === 'racebot' || room.mode === 'timedrace') {
-    const snip = content.pickRaceSnippet(room.lang, room.diff);
+    const snip = generator.generate(room.lang);
     const g = {
       mode: 'race',
       timed,
@@ -2246,7 +2247,7 @@ function startEndlessRound(room) {
   const g = room.game;
   if (!g || g.mode !== 'race' || !g.endless || g.phase !== 'rest') return;
   const now = Date.now();
-  const snip = content.pickRaceSnippet(room.lang, room.diff);
+  const snip = generator.generate(room.lang);
   g.phase = 'playing';
   g.ended = false;
   g.round += 1;

@@ -53,6 +53,7 @@ public class SoloActivity extends Activity {
 
     private String mode = "endless";
     private String lang = "mixed";
+    private String textLang = "mixed";
     private String diff = "medium";
     private String hintMode = "smart";
     private int botCount = 8;
@@ -192,15 +193,29 @@ public class SoloActivity extends Activity {
         return "中等";
     }
 
+    private String detectLang(String text) {
+        String low = text.toLowerCase();
+        if (low.contains("select ") || low.contains("update ")) return "sql";
+        if (low.contains("#include")) return "cpp";
+        if (low.contains("fn main") || low.contains("let mut")) return "rust";
+        if (low.contains("def ") || low.contains("print(")) return "python";
+        if (low.contains("<!doctype") || low.contains("<html")) return "html";
+        if (low.contains("set -euo") || low.contains("npm ") || low.contains("rsync ")) return "bash";
+        if (low.contains("const ") || low.contains("console.") || low.contains("require(")) return "js";
+        if (low.contains("display: flex") || low.contains("border-radius") || low.contains("background:")) return "css";
+        return "mixed";
+    }
+
     private String langLabel() {
-        if ("js".equals(lang)) return "JavaScript";
-        if ("python".equals(lang)) return "Python";
-        if ("rust".equals(lang)) return "Rust";
-        if ("cpp".equals(lang)) return "C++";
-        if ("sql".equals(lang)) return "SQL";
-        if ("bash".equals(lang)) return "Bash";
-        if ("css".equals(lang)) return "CSS";
-        if ("html".equals(lang)) return "HTML";
+        String source = "mixed".equals(lang) ? textLang : lang;
+        if ("js".equals(source)) return "JavaScript";
+        if ("python".equals(source)) return "Python";
+        if ("rust".equals(source)) return "Rust";
+        if ("cpp".equals(source)) return "C++";
+        if ("sql".equals(source)) return "SQL";
+        if ("bash".equals(source)) return "Bash";
+        if ("css".equals(source)) return "CSS";
+        if ("html".equals(source)) return "HTML";
         return "混合";
     }
 
@@ -273,7 +288,9 @@ public class SoloActivity extends Activity {
         aiWpm = ("practice".equals(mode) || "racebot".equals(mode)) ? aiWpm() : 0;
         aiBaseDelay = aiWpm > 0 ? 60000.0 / (aiWpm * 5.0) : 0;
         aiNextKeyAt = raceStarted + 250 + random.nextInt(700);
-        raceText = snippets()[random.nextInt(snippets().length)];
+        String[] generated = RaceGenerator.generate(lang);
+        raceText = generated[1];
+        textLang = generated[2];
         raceDuration = ("timed".equals(mode) || "racebot".equals(mode)) ? 180000 : 0;
         raceStarted = System.currentTimeMillis();
         lastInputAt = raceStarted;

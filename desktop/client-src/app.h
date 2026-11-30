@@ -248,7 +248,7 @@ private:
     float btnRoomRestart_[4] = {0, 0, 0, 0};
     float btnRoomFaction_[4] = {0, 0, 0, 0};
     float roomRows_[8][4] = {};
-    float lobbyDropRects_[9][4] = {};
+    float lobbyDropRects_[10][4] = {};
 
     std::vector<Card> cards_;
     RaceView race_;
@@ -288,7 +288,7 @@ private:
     float btnHintSmart_[4] = {0, 0, 0, 0};
     float btnHintInstant_[4] = {0, 0, 0, 0};
     float btnHintClose_[4] = {0, 0, 0, 0};
-    float langRects_[9][4] = {};
+    float langRects_[10][4] = {};
 };
 
 } // namespace cr

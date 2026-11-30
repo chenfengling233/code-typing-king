@@ -489,7 +489,8 @@ public class OnlineActivity extends Activity {
         raceDone = false;
         raceStart = System.currentTimeMillis();
         startScreen();
-        TextView title = text("联机竞速", 25, TEXT);
+        String raceLangLabel = p.length > 7 && p[7].length() > 0 ? p[7] : roomLang;
+        TextView title = text("联机竞速 · " + raceLangLabel, 25, TEXT);
         column.addView(title);
         raceStatus = text("0 / " + raceText.length() + " · 等待输入", 12, CYAN);
         raceStatus.setPadding(0, dp(6), 0, dp(10));

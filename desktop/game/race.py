@@ -4,6 +4,7 @@ import random
 import time
 
 from .content import LANG_LABELS, RACE_SNIPPETS, snippets_for
+from .generator import generate
 
 def detect_lang(text: str) -> str:
     low = text.lower()
@@ -38,10 +39,7 @@ class RaceGame:
     def __init__(self, mode: str, lang: str = "mixed"):
         self.mode = mode if mode in MODE_TITLES else "endless"
         self.lang = lang if lang in LANG_LABELS else "mixed"
-        self.title, self.text = random.choice(snippets_for(self.lang))
-        # For mixed mode the header must show the language of the selected snippet,
-        # not the fixed room setting.
-        self.text_lang = self.lang if self.lang != "mixed" else detect_lang(self.text)
+        self.title, self.text, self.text_lang = generate(self.lang)
         self.lang_label = LANG_LABELS.get(self.text_lang, "混合")
         self.started = time.monotonic()
         self.duration = 180.0 if self.mode in ("timed", "racebot") else 0.0
