@@ -288,7 +288,7 @@ public class SoloActivity extends Activity {
         aiWpm = ("practice".equals(mode) || "racebot".equals(mode)) ? aiWpm() : 0;
         aiBaseDelay = aiWpm > 0 ? 60000.0 / (aiWpm * 5.0) : 0;
         aiNextKeyAt = raceStarted + 250 + random.nextInt(700);
-        String[] generated = RaceGenerator.generate(lang);
+        String[] generated = RaceGenerator.generate(lang, diff);
         raceText = generated[1];
         textLang = generated[2];
         raceDuration = ("timed".equals(mode) || "racebot".equals(mode)) ? 180000 : 0;

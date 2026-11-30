@@ -161,7 +161,7 @@ final class LocalLobbyServer {
 
     private void startRoom(Room r) {
         if (r.members.isEmpty()) return;
-        String[] generated = RaceGenerator.generate(r.lang);
+        String[] generated = RaceGenerator.generate(r.lang, "medium");
         r.text = generated[1];
         r.textLang = generated[2];
         r.status = "playing";

@@ -952,7 +952,7 @@ function beginRoomGame(room, actorId) {
   room.status = 'playing';
 
   if (room.mode === 'race' || room.mode === 'racebot' || room.mode === 'timedrace') {
-    const snip = generator.generate(room.lang);
+    const snip = generator.generate(room.lang, room.diff);
     const g = {
       mode: 'race',
       timed,
@@ -2247,7 +2247,7 @@ function startEndlessRound(room) {
   const g = room.game;
   if (!g || g.mode !== 'race' || !g.endless || g.phase !== 'rest') return;
   const now = Date.now();
-  const snip = generator.generate(room.lang);
+  const snip = generator.generate(room.lang, room.diff);
   g.phase = 'playing';
   g.ended = false;
   g.round += 1;
