@@ -2091,8 +2091,12 @@ void App::drawResults() {
     float w = r_.width(), h = r_.height();
     drawHeader(result_.title + L" / RESULT", L"ROUND OVER");
     r_.text(L"ROUND OVER", 0, 150, w, 26, r_.tiny(), AMBER, DWRITE_TEXT_ALIGNMENT_CENTER);
-    r_.text(result_.winner.empty() ? L"本局结束" : result_.winner + L" 获胜", 0, 182, w, 64, r_.h1(), TEXT,
-            DWRITE_TEXT_ALIGNMENT_CENTER);
+    if (result_.mode == "practice") {
+        r_.text(L"练习完成", 0, 182, w, 64, r_.h1(), TEXT, DWRITE_TEXT_ALIGNMENT_CENTER);
+    } else {
+        r_.text(result_.winner.empty() ? L"本局结束" : result_.winner + L" 获胜", 0, 182, w, 64, r_.h1(), TEXT,
+                DWRITE_TEXT_ALIGNMENT_CENTER);
+    }
     if (result_.hack) {
         r_.text(L"你的分数 " + fmtInt(result_.score) + L" · 大肥鱼 " + fmtInt(result_.botScore),
                 0, 266, w, 30, r_.small(), MUTED, DWRITE_TEXT_ALIGNMENT_CENTER);

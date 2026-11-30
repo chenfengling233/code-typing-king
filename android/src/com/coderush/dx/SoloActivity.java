@@ -398,7 +398,7 @@ public class SoloActivity extends Activity {
                     aiNextKeyAt = now + (long) delay;
                 }
                 if (aiProgress >= raceText.length()) {
-                    if ("racebot".equals(mode)) {
+                    if ("racebot".equals(mode) || "practice".equals(mode)) {
                         finishRace("大肥鱼", false);
                         return;
                     }
@@ -464,10 +464,14 @@ public class SoloActivity extends Activity {
         if (raceInput != null) raceInput.setEnabled(false);
         long secs = Math.max(1, (System.currentTimeMillis() - raceStarted) / 1000);
         int wpm = (int) Math.round((raceText.length() / 5.0) / (secs / 60.0));
+        boolean practice = "practice".equals(mode);
+        String title = practice ? "练习完成" : human ? "完成" : "本局结束";
+        String message = practice
+                ? (human ? "你完成了本段代码" : "大肥鱼完成了本段代码")
+                : (human ? "你完成了本段代码" : winner + " 获胜");
         new AlertDialog.Builder(this)
-                .setTitle(human ? "完成" : "本局结束")
-                .setMessage((human ? "你完成了本段代码" : winner + " 获胜")
-                        + "\nWPM " + wpm + " · 用时 " + secs + " 秒")
+                .setTitle(title)
+                .setMessage(message + "\nWPM " + wpm + " · 用时 " + secs + " 秒")
                 .setPositiveButton("再来一局", new android.content.DialogInterface.OnClickListener() {
                     @Override public void onClick(android.content.DialogInterface d, int w) { startRace(); }
                 })

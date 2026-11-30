@@ -1306,6 +1306,10 @@ function startEndlessCompanion(room) {
       st.done = true;
       st.finishTime = Math.max(500, now - g.startsAt);
       sendRaceUpdate(room);
+      if (g.practice) {
+        endRound(room, 'practice');
+        return;
+      }
       return;
     }
     scheduleRaceUpdate(room);
@@ -2314,7 +2318,9 @@ function onRaceInput(p, msg) {
   if (matched === g.text.length) {
     st.done = true;
     st.finishTime = Math.max(500, now - g.startsAt);
-    if (g.endless) {
+    if (g.practice) {
+      endRound(room, 'practice');
+    } else if (g.endless) {
       endEndlessRound(room, p.id, now);
     } else {
       endRound(room, 'finish');

@@ -131,7 +131,7 @@ class Session:
         if isinstance(self.game, RaceGame):
             self.game.tick(now)
             if self.game.finished and not self.finished_sent:
-                if self.mode in ("endless", "practice"):
+                if self.mode == "endless":
                     self.finished_sent = True
                     self.rest_until = now + 5.0
                     self.rest_round = self.game.round
