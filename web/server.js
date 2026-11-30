@@ -117,7 +117,7 @@ const HACK_HELP = [
   'solve <密码>             关闭防火墙（analyze 得出密码）',
   'cat <file>               读取目标文件',
   'decypher <file> <密码>   解密 DEC 文件',
-  'ftpcrack 21  sshcrack 22  smtpcrack 25  httpcrack 80',
+  '破解必须带端口号: ftpcrack 21  sshcrack 22  smtpcrack 25  httpcrack 80',
   'tlscrack 443  smbcrack 445  sqlcrack 3306',
   'rdpcrack 3389  rediscrack 6379  mongocrack 27017',
   'porthack                 所有端口破解且防火墙关闭后取得访问权（+25）',
@@ -1186,7 +1186,7 @@ function chooseMeleeBotHack(room, st) {
   const missing = [...targetState.ports].find((port) => !cracked.has(port));
   if (missing) {
     const def = HACK_PORT_BY_SERVICE.get(missing);
-    return { cmd: def ? def.tool : 'sshcrack', arg: '' };
+    return { cmd: def ? def.tool : 'sshcrack', arg: def ? String(def.port) : '' };
   }
 
   if (!st.access.has(st.targetId)) return { cmd: 'porthack', arg: '' };
@@ -1323,7 +1323,7 @@ function chooseBotHack(room, st) {
   const missing = [...targetState.ports].find((port) => !cracked.has(port));
   if (missing) {
     const def = HACK_PORT_BY_SERVICE.get(missing);
-    return { cmd: def ? def.tool : 'sshcrack', arg: '' };
+    return { cmd: def ? def.tool : 'sshcrack', arg: def ? String(def.port) : '' };
   }
 
   if (!st.access.has(st.targetId)) return { cmd: 'porthack', arg: '' };
@@ -1610,6 +1610,26 @@ function startHackCommand(room, p, cmd, arg, isBot) {
   if ((command === 'download' || command === 'rm') && !argument) {
     sendHackResult(room, p, st, command, argument, false, '用法: ' + command + ' <file>' + (command === 'rm' ? ' 或 rm *' : ''));
     return;
+  }
+  if (HACK_CMD_PORT.has(command)) {
+    const service = HACK_CMD_PORT.get(command);
+    const def = HACK_PORT_BY_SERVICE.get(service);
+    const port = Number(argument);
+    if (!argument) {
+      sendHackResult(room, p, st, command, argument, false,
+        '用法: ' + command + ' <端口号>，例如 ' + command + ' ' + (def ? def.port : '21'));
+      return;
+    }
+    if (!Number.isInteger(port) || port < 1 || port > 65535) {
+      sendHackResult(room, p, st, command, argument, false,
+        '端口号无效: ' + argument + '，请输入 1–65535 的数字');
+      return;
+    }
+    if (def && port !== def.port) {
+      sendHackResult(room, p, st, command, argument, false,
+        '端口 ' + port + ' 与 ' + def.label + ' 工具不匹配，' + def.label + ' 使用 ' + def.port);
+      return;
+    }
   }
   if (command === 'disconnect' && !st.busyUntil) {
     doHackDisconnect(room, p, st);

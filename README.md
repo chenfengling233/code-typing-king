@@ -1,7 +1,5 @@
 # 代码打字王（Code Typing King）
 
-> 作者：晨风铃
-
 继承 Hacknet 的终端渗透流程，并加入局域网代码打字竞速与联机大厅。
 
 ## 四个发行形态
@@ -11,7 +9,7 @@
 | 网页版 | `web/` | Node.js 零依赖 + WebSocket + 原生前端 |
 | 单文件版 | `single/代码打字王.html` | 单 HTML，客户端 |
 | 桌面 DX | `desktop/` | Python 权威主机 + C++ Direct2D |
-| Android | `android/` | Java 原生 View + TCP（无 WebView） |
+| Android | `android/` | Java WebView 客户端 |
 
 ## Hacknet 流程
 
@@ -21,7 +19,7 @@ connect <ip>
 probe
 analyze ×6
 solve <密码>
-ftpcrack / sshcrack / smbcrack / ...
+ftpcrack 21 / sshcrack 22 / smbcrack 445 / rediscrack 6379 / ...
 porthack
 cat /home/notes.txt
 decypher /home/secret.dec ghost
@@ -32,6 +30,7 @@ download /home/secret.dec
 - `analyze` 连续 6 次逐位解析密码
 - `solve` 关闭防火墙
 - 端口全破解 + 防火墙关闭后可 `porthack`
+- 破解端口必须输入端口号；不带端口或工具与端口不匹配会被拒绝
 - 加密的 `/home/secret.dec` 需要 `decypher` 后下载
 - 再次破解会重置端口和防火墙
 
