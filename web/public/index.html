@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>代码打字王 · Hacknet 联机代码竞速</title>
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/mobile.css" media="(max-width: 860px), (pointer: coarse)">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark">&lt;/&gt;</span>
+    <span class="brand-name">代码<span>打字王</span></span>
+    <span class="brand-sub">Hacknet 联机 · 代码打字竞速</span>
+  </div>
+  <div class="top-actions">
+    <button id="filesBtn" class="icon-btn" title="文件系统" aria-label="文件系统">▤</button>
+    <button id="musicBtn" class="icon-btn" title="本地音乐" aria-label="本地音乐">♫</button>
+    <div id="connPill" class="conn"><i></i><span id="connText">连接中</span></div>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- ============================ 登录 ============================ -->
+  <section id="view-landing" class="view active">
+    <div class="landing">
+      <div class="hero-copy">
+        <div class="kicker"><span class="line"></span>LAN PARTY / TYPE TO WIN</div>
+        <h1>敲代码，<br>赢下<span class="grad">整间机房</span>。</h1>
+        <p class="lede">同一个 WiFi，一个房间，一段代码。<br>手速最快的人，把名字留在排行榜上。</p>
+        <form id="joinForm" class="join">
+          <label class="join-label" for="nameInput">你的代号</label>
+          <div class="join-row">
+            <div class="input-wrap">
+              <input id="nameInput" maxlength="12" placeholder="键盘侠" autocomplete="off" spellcheck="false">
+              <span class="counter" id="nameCounter">0/12</span>
+            </div>
+            <button class="btn primary" type="submit">进入大厅 <span class="arrow">→</span></button>
+          </div>
+        </form>
+        <div class="hint-mode-pick">
+          <span class="hint-mode-label">键盘提示</span>
+          <div class="hint-seg" id="hintModePick">
+            <button type="button" data-hint="instant">即时纠错</button>
+            <button type="button" data-hint="smart" class="active">智能提示</button>
+          </div>
+          <span class="hint-mode-desc" id="hintModeDesc">卡住或连续错按后提示目标键</span>
+        </div>
+        <ul class="hero-points">
+          <li><b>01</b><span>无需安装，浏览器直接玩</span></li>
+          <li><b>02</b><span>竞速 / 攻防 / 人机</span></li>
+          <li><b>03</b><span>实时进度与 WPM 统计</span></li>
+        </ul>
+      </div>
+
+      <div class="hero-visual" aria-hidden="true">
+        <div class="code-card floating">
+          <div class="code-card-bar"><i></i><i></i><i></i><span>race.js</span></div>
+          <pre class="demo-code"><span class="d-k">const</span> racers = [<span class="d-s">"ada"</span>, <span class="d-s">"lin"</span>, <span class="d-s">"you"</span>];
+<span class="d-k">const</span> winner = racers.<span class="d-f">sort</span>(bySpeed)[<span class="d-n">0</span>];
+
+<span class="d-f">console</span>.log(<span class="d-s">"&gt; "</span> + winner + <span class="d-s">" wins"</span>);<span class="caret"></span></pre>
+          <div class="demo-rows">
+            <div class="demo-row you">
+              <span class="nm">you</span>
+              <span class="bar"><i style="width:82%"></i></span>
+              <span class="wpm">96</span>
+            </div>
+            <div class="demo-row">
+              <span class="nm">ada</span>
+              <span class="bar"><i style="width:64%"></i></span>
+              <span class="wpm">74</span>
+            </div>
+            <div class="demo-row">
+              <span class="nm">lin</span>
+              <span class="bar"><i style="width:47%"></i></span>
+              <span class="wpm">61</span>
+            </div>
+          </div>
+        </div>
+        <div class="float-badge">WPM<b>96</b></div>
+      </div>
+    </div>
+    <footer class="landing-foot">同一 WiFi · 一台电脑当主机 · 朋友打开地址即加入</footer>
+  </section>
+
+  <!-- ============================ 大厅 ============================ -->
+  <section id="view-lobby" class="view">
+    <div class="page-head">
+      <div>
+        <p class="eyebrow">LOBBY</p>
+        <h2>大厅</h2>
+        <p class="sub" id="lobbyGreeting">选个房间加入，或者自己开一局</p>
+      </div>
+      <div class="invite">
+        <span class="invite-label">邀请地址</span>
+        <code id="inviteUrl">…</code>
+        <button id="copyInvite" class="btn ghost tiny" type="button">复制</button>
+      </div>
+    </div>
+
+    <div class="lobby-grid">
+      <aside class="panel create-panel">
+        <div class="panel-head"><h3>创建房间</h3></div>
+        <label class="field">
+          <span>房间名</span>
+          <input id="roomNameInput" maxlength="20" placeholder="默认用你的代号命名" autocomplete="off">
+        </label>
+        <div class="field">
+          <span>模式</span>
+          <div class="mode-pick" id="modePick">
+            <button type="button" class="mode-card selected" data-mode="race">
+              <b>无尽竞速</b><small>无总时长 · 打完即止</small><i class="tick">✓</i>
+            </button>
+            <div class="zone-label">限时竞技专区 · 资深 / 熟练盲打</div>
+            <button type="button" class="mode-card" data-mode="timedrace">
+              <b>限时竞速</b><small>3 分钟 · 无 AI</small><i class="tick">✓</i>
+            </button>
+            <button type="button" class="mode-card" data-mode="racebot">
+              <b>竞速人机</b><small>3 分钟 · 1v1 NEURO</small><i class="tick">✓</i>
+            </button>
+            <div class="zone-label">Hacknet 混战 · 测试玩法</div>
+            <button type="button" class="mode-card" data-mode="melee">
+              <b>1v8 混战</b><small>1–8 人 + 1–8 AI · 独立分区</small><i class="tick">✓</i>
+            </button>
+            <div class="zone-label">Hacknet 攻防</div>
+            <button type="button" class="mode-card" data-mode="battle">
+              <b>攻防战</b><small>Hacknet 指令渗透，限时积分</small><i class="tick">✓</i>
+            </button>
+            <button type="button" class="mode-card" data-mode="bot">
+              <b>攻防人机</b><small>1v1 · 仅 Hacknet · 练手</small><i class="tick">✓</i>
+            </button>
+          </div>
+        </div>
+        <label class="practice-check hidden" id="practiceField">
+          <input type="checkbox" id="practiceToggle">
+          <span><b>AI 陪练</b> 无尽专用 · NEURO 同步敲同一份代码，不计胜负</span>
+        </label>
+        <div class="field-row">
+          <label class="field">
+            <span>语言</span>
+            <select id="langSelect"></select>
+          </label>
+          <label class="field">
+            <span>难度</span>
+            <select id="diffSelect">
+              <option value="easy">简单</option>
+              <option value="medium">中等</option>
+              <option value="hard">困难</option>
+            </select>
+          </label>
+        </div>
+        <button id="createBtn" class="btn primary block" type="button">创建并进入 <span class="arrow">→</span></button>
+        <p class="hint">最多 8 人 · 房主负责开始游戏</p>
+      </aside>
+
+      <div class="room-panel">
+        <div class="panel-head">
+          <h3>房间列表</h3>
+          <span class="muted" id="roomCount">0 个房间</span>
+        </div>
+        <div id="roomList" class="room-list"></div>
+        <p class="hint">游戏进行中的房间无法加入。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ 房间 ============================ -->
+  <section id="view-room" class="view">
+    <div class="page-head room-head">
+      <div>
+        <button id="leaveRoomBtn" class="btn ghost tiny back" type="button">← 离开房间</button>
+        <div class="room-title-row">
+          <h2 id="roomTitle">房间</h2>
+          <span id="roomModeBadge" class="badge">竞速</span>
+        </div>
+        <p class="sub" id="roomMeta">—</p>
+      </div>
+      <div class="invite">
+        <span class="invite-label">邀请地址</span>
+        <code id="roomInviteUrl">…</code>
+        <button id="copyRoomInvite" class="btn ghost tiny" type="button">复制</button>
+      </div>
+    </div>
+
+    <div class="room-grid">
+      <div class="panel players-panel">
+        <div class="panel-head">
+          <h3>玩家</h3>
+          <span class="muted" id="playerCount">0/8</span>
+        </div>
+        <ul id="playerList" class="player-list"></ul>
+        <div class="room-actions">
+          <button id="startBtn" class="btn primary big" type="button">开始游戏</button>
+          <p id="startHint" class="hint">等待房主开始</p>
+        </div>
+      </div>
+
+      <aside class="panel room-side">
+        <h3>对局设置</h3>
+        <div id="meleeConfig" class="melee-config hidden">
+          <div class="melee-config-head"><span>Hacknet 混战</span><em>TEST MODE</em></div>
+          <div class="melee-config-row">
+            <label>AI 数量
+              <select id="meleeBotCount">
+                <option value="1">1</option><option value="2">2</option><option value="3">3</option>
+                <option value="4" selected>4</option><option value="5">5</option><option value="6">6</option>
+                <option value="7">7</option><option value="8">8</option>
+              </select>
+            </label>
+            <label>阵营
+              <select id="meleeFactions">
+                <option value="0">不组阵营</option>
+                <option value="2">2 阵营</option>
+                <option value="3">3 阵营</option>
+              </select>
+            </label>
+            <button id="meleeApply" class="btn tiny primary" type="button">应用</button>
+          </div>
+          <div id="meleeFactionRow" class="melee-faction-row hidden">
+            <span>我的阵营</span>
+            <div id="meleeFactionPick" class="melee-faction-pick"></div>
+          </div>
+          <p class="melee-note">AI 统一视为一个阵营。混战为测试玩法，不代表实际多人攻防思路。</p>
+        </div>
+        <dl id="roomSettings" class="settings"></dl>
+        <div class="tips">
+          <h4>玩法提示</h4>
+          <p id="roomTips"></p>
+        </div>
+        <div class="tips">
+          <h4>怎么联机</h4>
+          <p>把上面的邀请地址发给同一 WiFi 下的朋友，浏览器打开即可加入。房主电脑需要保持页面开着。</p>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ============================ 竞速 ============================ -->
+  <section id="view-race" class="view">
+    <div class="game-top">
+      <div class="game-id">
+        <span class="badge race" id="raceBadge">竞速赛</span>
+      </div>
+      <div class="game-clock" id="raceTimer">03:00</div>
+      <div class="game-wpm"><b id="liveWpm">0</b><span>WPM</span></div>
+      <button id="raceNetBtn" class="net-chip-btn" type="button">
+        <span>NET</span><b id="raceNetIp">—</b>
+      </button>
+    </div>
+
+    <div id="raceTrack" class="race-track"></div>
+
+    <div class="code-wrap">
+      <div class="code-card live" id="raceCodePanel">
+        <div class="code-card-bar">
+          <span class="lang" id="raceLangLabel">code</span>
+          <span class="enter-hint">↵ = Enter 换行</span>
+          <span class="progress-text" id="raceProgressLabel">0 / 0</span>
+        </div>
+        <pre id="raceCode" class="code-target" tabindex="0"></pre>
+      </div>
+    </div>
+
+    <div id="mobileTypingSlot" class="mobile-typing-slot">
+      <div class="mts-head">
+        <span class="mts-label">手机打字槽</span>
+        <span class="mts-note">使用系统输入法 · 支持字符/符号</span>
+      </div>
+      <textarea id="mobileTypeInput" rows="2" inputmode="text" autocomplete="off"
+                autocorrect="off" autocapitalize="off" spellcheck="false"
+                placeholder="在这里输入上面的代码…"></textarea>
+      <div class="mts-tip">点击打字槽唤起手机键盘；不要点击代码区。</div>
+    </div>
+
+    <div id="typingAid" class="typing-aid hidden">
+      <div class="typing-aid-head">
+        <span class="aid-label">键盘提示</span>
+        <span class="aid-trigger" id="aidTrigger">无输入</span>
+        <button class="aid-close" id="aidClose" type="button" title="关闭提示">×</button>
+      </div>
+      <div class="typing-aid-body">
+        <div class="aid-char-wrap">
+          <div class="aid-char" id="aidChar">A</div>
+          <div class="aid-shift" id="aidShift">需要 Shift</div>
+        </div>
+        <div class="aid-text">
+          <div class="aid-title" id="aidTitle">按住 Shift，再按 A</div>
+          <div class="aid-finger" id="aidFinger">右手小指按 A；左手小指按住 Shift</div>
+          <div class="aid-note">按对当前字符后提示自动收起。关闭后 8 秒内不再弹出。</div>
+        </div>
+        <div class="aid-keyboard" id="aidKeyboard" aria-hidden="true"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ 攻防 ============================ -->
+  <section id="view-battle" class="view">
+    <div class="game-top">
+      <div class="game-id">
+        <span class="badge battle" id="battleBadge">攻防战</span>
+      </div>
+      <div class="game-clock" id="battleTimer">03:00</div>
+      <div class="game-wpm"><b id="hackScore">0</b><span>SCORE</span></div>
+    </div>
+
+    <div id="meleeAlarm" class="melee-alarm hidden">
+      <span class="alarm-tag">IP TRACKING ALERT</span>
+      <strong id="meleeAlarmText">—</strong>
+      <span class="alarm-sub">最近断开的人机 · 持续追踪中</span>
+    </div>
+
+    <div id="hackBoard" class="hack-board"></div>
+
+    <div class="hack-status">
+      <span>IP <b id="hackIp">—</b></span>
+      <span>TARGET <b id="hackTarget">—</b></span>
+      <span>PORTS <b id="hackPorts">—</b></span>
+      <span>ACCESS <b id="hackAccess">—</b></span>
+      <span>MEM <b id="hackMem">—</b></span>
+      <span>QUEUE <b id="hackQueue">0</b></span>
+    </div>
+
+    <div class="hack-workspace">
+      <div class="hack-terminal">
+        <div id="hackOutput" class="hack-output"></div>
+        <form id="hackForm" class="hack-input-row">
+          <span class="hack-prompt">$</span>
+          <input id="hackInput" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="输入 help 查看可用指令">
+          <button class="btn tiny primary" type="submit">执行</button>
+        </form>
+        <div id="hackBusy" class="hack-busy hidden">
+          <span id="hackBusyText">执行中…</span>
+          <div class="hack-busy-bar"><i id="hackBusyBar"></i></div>
+        </div>
+        <div id="hackLocked" class="hack-locked hidden">
+          系统文件被删除 · 输入锁定 <b id="hackLockedText">0s</b>
+        </div>
+      </div>
+
+      <aside class="hack-files-pane" aria-label="文件列表">
+        <div class="hack-pane-head">
+          <span>TARGET FILES</span>
+          <b id="hackFileCount">—</b>
+        </div>
+        <div id="hackFilesList" class="hack-files-list"></div>
+        <div class="hack-pane-head local">
+          <span>LOCAL NODE</span>
+          <b>RM</b>
+        </div>
+        <div id="hackOwnFiles" class="hack-files-list"></div>
+        <div class="hack-pane-head log">
+          <span>LOG FILES</span>
+          <b id="hackLogCount">—</b>
+        </div>
+        <div id="hackLogFiles" class="hack-files-list log-list"></div>
+        <pre id="hackLogPreview" class="hack-log-preview">选择日志查看</pre>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ============================ 结算 ============================ -->
+  <section id="view-results" class="view">
+    <div class="results-head">
+      <div class="trophy" id="trophy">🏆</div>
+      <p class="eyebrow">ROUND OVER</p>
+      <h2 id="winnerName">—</h2>
+      <p class="sub" id="resultsSub"></p>
+    </div>
+
+    <div class="panel results-panel">
+      <table class="results-table">
+        <thead id="resultsHead"></thead>
+        <tbody id="resultsBody"></tbody>
+      </table>
+    </div>
+
+    <div class="results-actions">
+      <button id="againBtn" class="btn primary" type="button">再来一局</button>
+      <button id="resultsLeaveBtn" class="btn ghost" type="button">返回大厅</button>
+      <p class="hint" id="resultsHint">等待房主开始新一局</p>
+    </div>
+  </section>
+
+</main>
+
+<div id="netOverlay" class="net-overlay hidden">
+  <div class="net-sheet" role="dialog" aria-label="NET 面板">
+    <header class="net-head">
+      <div>
+        <p class="eyebrow">NET // PRIVATE NODE</p>
+        <h3 id="netSheetIp">10.13.0.2</h3>
+      </div>
+      <button id="netClose" class="icon-btn" type="button" aria-label="关闭">×</button>
+    </header>
+
+    <div class="net-timer-card" id="netTimerCard">
+      <span>反制倒计时</span>
+      <b id="netSheetTimer">--:--</b>
+      <small>归零后你的 IP 只对当前目标公开；重新接入可续期</small>
+    </div>
+
+    <section class="net-block">
+      <div class="net-block-head">
+        <h4>扫描器</h4>
+        <span id="netScanInfo" class="muted">就绪</span>
+      </div>
+      <button id="netScanBtn" class="btn small" type="button">扫描 IP</button>
+      <ul id="netKnown" class="net-known"></ul>
+    </section>
+
+    <section class="net-block">
+      <form id="netConnectForm" class="net-connect">
+        <input id="netIpInput" maxlength="15" placeholder="输入对方 IP，例如 10.13.42.3" autocomplete="off" spellcheck="false">
+        <button class="btn small primary" type="submit">接入</button>
+      </form>
+      <div id="netTargetBox" class="net-target-box hidden"></div>
+    </section>
+
+    <section class="net-block net-log-block">
+      <div class="net-log-head">
+        <div class="net-tabs">
+          <button type="button" data-scope="own" class="active">我的日志</button>
+          <button type="button" data-scope="target" id="netTargetTab" disabled>目标日志</button>
+        </div>
+        <button id="netClearLog" class="btn tiny ghost" type="button">清空</button>
+      </div>
+      <ul id="netLogs" class="net-logs"></ul>
+    </section>
+  </div>
+</div>
+
+<div id="musicPanel" class="music-panel hidden">
+  <div class="music-head">
+    <div>
+      <p class="eyebrow">LOCAL AUDIO</p>
+      <h4>本地音乐</h4>
+    </div>
+    <button id="musicClose" class="icon-btn" type="button" aria-label="关闭">×</button>
+  </div>
+  <div id="musicNow" class="music-now">未选择音频</div>
+  <audio id="musicAudio" controls preload="metadata"></audio>
+  <div class="music-actions">
+    <button id="musicPick" class="btn tiny ghost" type="button">选择音频</button>
+    <button id="musicPrev" class="btn tiny ghost" type="button">上一首</button>
+    <button id="musicNext" class="btn tiny ghost" type="button">下一首</button>
+  </div>
+  <ul id="musicList" class="music-list"></ul>
+  <input id="musicFile" type="file" accept="audio/*" multiple hidden>
+  <p class="hint">只在本机播放，不会上传；支持一次选择多个文件。</p>
+</div>
+
+<div id="fsOverlay" class="fs-overlay hidden">
+  <div class="fs-window">
+    <header class="fs-head">
+      <div>
+        <p class="eyebrow">HACKNET // FILE SYSTEM</p>
+        <h3 id="fsPath">/home</h3>
+      </div>
+      <button id="fsClose" class="icon-btn" type="button" aria-label="关闭">×</button>
+    </header>
+    <div class="fs-grid">
+      <nav id="fsDirs" class="fs-dirs" aria-label="目录"></nav>
+      <section class="fs-files">
+        <div class="fs-toolbar"><span id="fsCount"></span></div>
+        <ul id="fsList" class="fs-list"></ul>
+      </section>
+      <section class="fs-preview">
+        <div class="fs-preview-head">
+          <b id="fsFileName">选择文件</b>
+          <button id="fsDelete" class="btn tiny ghost" type="button">删除</button>
+        </div>
+        <pre id="fsContent" class="fs-content"></pre>
+      </section>
+    </div>
+  </div>
+</div>
+
+
+<div id="endlessRest" class="endless-rest hidden">
+  <div class="rest-card">
+    <p class="eyebrow">ENDLESS // ROUND <span id="restRound">1</span></p>
+    <h2 id="restWinner">本轮结束</h2>
+    <p class="sub" id="restSub">5 秒后进入下一轮</p>
+    <div class="rest-count" id="restCount">5</div>
+    <p class="rest-esc">按 <kbd>Esc</kbd> 结束无尽模式并返回大厅</p>
+  </div>
+</div>
+
+<div id="timedGate" class="gate-overlay hidden">
+  <div class="gate-card">
+    <p class="eyebrow">限时竞技专区</p>
+    <h3>仅建议资深玩家、熟练盲打者尝试</h3>
+    <p class="sub">这里使用 3 分钟总时长限制，时间到即结算。普通玩家建议先玩「无尽竞速」，没有总时长压力。</p>
+    <div class="gate-actions">
+      <button id="timedCancel" class="btn ghost" type="button">返回无尽</button>
+      <button id="timedConfirm" class="btn primary" type="button">我已了解，进入</button>
+    </div>
+  </div>
+</div>
+
+<div id="meleeGate" class="gate-overlay hidden">
+  <div class="gate-card melee-gate-card">
+    <p class="eyebrow">HACKNET MELEE / TEST MODE</p>
+    <h3>测试玩法，不代表实际多人攻防思路</h3>
+    <p class="sub">混战支持 1–8 名玩家与 1–8 个 AI。AI 可以删除日志和玩家数据；玩家复活时间减半；惩罚期间 IP 追踪会持续报警最近一次断开连接的人机。阵营、AI 数量在房间内、对战前设置。</p>
+    <div class="gate-actions">
+      <button id="meleeCancel" class="btn ghost" type="button">返回</button>
+      <button id="meleeConfirm" class="btn primary" type="button">我已了解，进入</button>
+    </div>
+  </div>
+</div>
+
+<div id="countdown" class="countdown hidden">
+  <div class="countdown-num" id="countdownNum">3</div>
+  <div class="countdown-hint">准备好你的手指</div>
+</div>
+
+<div id="connOverlay" class="conn-overlay hidden">
+  <div class="conn-card">
+    <b>与主机的连接断开了</b>
+    <p>检查 WiFi 是否正常，然后刷新页面重新加入。</p>
+    <button class="btn primary" type="button" onclick="location.reload()">刷新页面</button>
+  </div>
+</div>
+
+<input id="typingSink" class="typing-sink" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-hidden="true" tabindex="-1">
+<div id="toasts" class="toasts"></div>
+
+<script src="/hacknet.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>
+

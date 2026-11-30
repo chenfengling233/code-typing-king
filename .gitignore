@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+*.log
+*.zip
+node_modules/
+buildtools/
+dist/
+shots/
+python/
+github_token
