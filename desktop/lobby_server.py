@@ -65,7 +65,7 @@ class Client:
 
 
 class Room:
-    def __init__(self, rid, host, name, mode, lang, practice, max_players=8):
+    def __init__(self, rid, host, name, mode, lang, practice, max_players=8, melee_bots=3, melee_factions=0):
         self.rid = rid
         self.host = host
         self.name = name
@@ -73,6 +73,8 @@ class Room:
         self.lang = lang
         self.practice = practice
         self.max_players = max(1, min(8, int(max_players)))
+        self.melee_bots = max(1, min(8, int(melee_bots)))
+        self.melee_factions = melee_factions if melee_factions in (0, 2, 3) else 0
         self.members = []
         self.status = "idle"
         self.game = None
@@ -137,9 +139,9 @@ def start_room(room):
     room.players = {}
     if mode in ("hack", "melee"):
         room.games = {}
-        bots = 3 if mode == "melee" else 1
+        bots = room.melee_bots if mode == "melee" else 1
         for cid in room.members:
-            game = HackGame(mode, bots, 0)
+            game = HackGame(mode, bots, room.melee_factions)
             room.games[cid] = game
             c = CLIENTS.get(cid)
             if c:
@@ -220,14 +222,26 @@ def handle(c, line):
         lang = parts[3] if parts[3] else "mixed"
         practice = parts[4] == "1" and mode == "endless"
         max_players = 8
+        melee_bots = 3
+        melee_factions = 0
         if len(parts) >= 6:
             try:
                 max_players = max(1, min(8, int(parts[5])))
             except Exception:
                 max_players = 8
+        if len(parts) >= 7:
+            try:
+                melee_bots = max(1, min(8, int(parts[6])))
+            except Exception:
+                melee_bots = 3
+        if len(parts) >= 8:
+            try:
+                melee_factions = int(parts[7])
+            except Exception:
+                melee_factions = 0
         name = unb64(parts[1]).strip()[:20] or (c.name + " 的房间")
         NEXT_ROOM[0] += 1
-        room = Room(NEXT_ROOM[0], c.cid, name, mode, lang, practice, max_players)
+        room = Room(NEXT_ROOM[0], c.cid, name, mode, lang, practice, max_players, melee_bots, melee_factions)
         room.members.append(c.cid)
         room.players[c.cid] = {"typed": "", "keys": 0, "errors": 0, "matched": 0, "done": False, "wpm": 0}
         ROOMS[room.rid] = room

@@ -1097,7 +1097,10 @@ void App::lobbyClick(float x, float y) {
         static const char* langIds[] = {"mixed", "js", "python", "rust", "cpp", "sql", "bash", "css", "html"};
         lobbyNet_.sendLine("CREATE|" + b64encode(lobbyName_ + " 的房间") + "|" +
                            modeIds[lobbyMode_] + "|" + langIds[lobbyLang_] + "|" +
-                           (lobbyPractice_ ? "1" : "0"));
+                           (lobbyPractice_ ? "1" : "0") + "|8" +
+                           (std::string(modeIds[lobbyMode_]) == "melee"
+                                ? "|" + std::to_string(meleeBots_) + "|" + std::to_string(meleeFactions_)
+                                : ""));
         return;
     }
 }
