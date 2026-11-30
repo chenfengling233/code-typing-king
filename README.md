@@ -8,7 +8,7 @@
 |---|---|---|
 | 网页版 | `web/` | Node.js 零依赖 + WebSocket + 原生前端 |
 | 单文件版 | `single/代码打字王.html` | 单 HTML，客户端 |
-| 桌面 DX | `desktop/` | Python 权威主机 + C++ Direct2D |
+| 桌面版 | `desktop/` | 原生桌面版  |
 | Android | `android/` | Java WebView 客户端 |
 
 ## Hacknet 流程
@@ -32,7 +32,7 @@ download /home/secret.dec
 - 端口全破解 + 防火墙关闭后可 `porthack`
 - 破解端口必须输入端口号；不带端口或工具与端口不匹配会被拒绝
 - 单人混战固定不组阵营，只调节 AI 数量；联机混战才允许设置/标记阵营，所有 AI 同属一个阵营
-- NEURO 逐键随机节奏、停顿、偶发按错/退格重打；Hacknet AI 也会输错命令重试
+- 大肥鱼 逐键随机节奏、停顿、偶发按错/退格重打；Hacknet AI 也会输错命令重试
 - 加密的 `/home/secret.dec` 需要 `decypher` 后下载
 - 再次破解会重置端口和防火墙
 
@@ -60,7 +60,7 @@ download /home/secret.dec
 - 网页版：自动检测浏览器语言，右上角 🌐 可打开可滑动列表
 - 单文件版：首次打开先选择语言
 - Android：首次启动先选择语言，设置中可修改
-- 桌面 DX：首次启动先选择语言，菜单右上角可修改
+- 桌面版：首次启动先选择语言，菜单右上角可修改
 - 游戏内动态日志保留内容原文，核心界面导航/按钮/模式名称本地化
 
 ## GitHub 登录窗口与仓库权限
@@ -106,7 +106,7 @@ node build.js
 node build-mobile.js
 ```
 
-桌面 DX：见 `desktop/README.md`，使用 MinGW-w64 + Direct2D。
+桌面版：见 `desktop/README.md`，按 README 构建。
 
 APK：见 `android/README.md`，使用 Android build-tools、ecj、d8、aapt2。
 

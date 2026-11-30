@@ -293,7 +293,7 @@ public class SoloActivity extends Activity {
         top.addView(raceStatus, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 2));
         column.addView(top);
 
-        raceAi = text(aiWpm > 0 ? "NEURO " + (int) aiWpm + " WPM · 0%" : "", 10, PINK);
+        raceAi = text(aiWpm > 0 ? "大肥鱼 " + (int) aiWpm + " WPM · 0%" : "", 10, PINK);
         raceAi.setPadding(0, dp(4), 0, dp(8));
         column.addView(raceAi);
 
@@ -379,7 +379,7 @@ public class SoloActivity extends Activity {
                 }
                 if (aiProgress >= raceText.length()) {
                     if ("racebot".equals(mode)) {
-                        finishRace("NEURO", false);
+                        finishRace("大肥鱼", false);
                         return;
                     }
                     aiDone = true;
@@ -388,7 +388,7 @@ public class SoloActivity extends Activity {
             if (aiWpm > 0) {
                 double mins = Math.max(0.01, (now - raceStarted) / 60000.0);
                 int live = (int) Math.round((aiProgress / 5.0) / mins);
-                raceAi.setText("NEURO ~" + (int) aiWpm + " WPM · " + live + " · "
+                raceAi.setText("大肥鱼 ~" + (int) aiWpm + " WPM · " + live + " · "
                         + (int) Math.min(100, aiProgress * 100 / raceText.length()) + "%"
                         + (aiMistakes > 0 ? " · 失误 " + aiMistakes : ""));
             }
@@ -644,8 +644,8 @@ public class SoloActivity extends Activity {
                 double typo = "easy".equals(diff) ? 0.18 : "hard".equals(diff) ? 0.07 : 0.12;
                 if (random.nextDouble() < typo) {
                     botMistakes++;
-                    alarm = "NEURO 输错指令，正在重试";
-                    log("!! NEURO 输入错误，命令重试中…");
+                    alarm = "大肥鱼 输错指令，正在重试";
+                    log("!! 大肥鱼 输入错误，命令重试中…");
                     botNextAt = now + 1600 + random.nextInt(2600);
                 } else {
                     int gain = (5 + random.nextInt(20))
@@ -659,7 +659,7 @@ public class SoloActivity extends Activity {
                             String f = remain.get(random.nextInt(remain.size()));
                             ownDeleted.add(f);
                             lockUntil = now + 2500;
-                            alarm = "NEURO-" + (1 + random.nextInt(bots)) + " 删除 " + f;
+                            alarm = "大肥鱼-" + (1 + random.nextInt(bots)) + " 删除 " + f;
                             log("!! " + alarm + "；恢复锁定 2.5 秒");
                         }
                     }
@@ -791,11 +791,11 @@ public class SoloActivity extends Activity {
             return;
         }
         if ("clear".equals(low)) { hackLog.setText(""); return; }
-        if ("scan".equals(low)) { log("发现节点 NEURO " + ip); return; }
+        if ("scan".equals(low)) { log("发现节点 大肥鱼 " + ip); return; }
         if (low.startsWith("connect")) {
             String arg = cmd.substring(7).trim();
             if (!arg.equals(ip)) log("IP 不存在：" + arg);
-            else { connected = true; log("已接入 NEURO " + ip); }
+            else { connected = true; log("已接入 大肥鱼 " + ip); }
             return;
         }
         if ("probe".equals(low)) {

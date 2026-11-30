@@ -920,7 +920,7 @@
         el(
           'span',
           'avatar-chip',
-          r.bot ? '机器人 NEURO' : r.melee ? 'Hacknet 混战 TEST' : r.practice ? 'AI 陪练 NEURO' : r.status === 'idle' ? '等待加入' : '游戏进行中'
+          r.bot ? '机器人 大肥鱼' : r.melee ? 'Hacknet 混战 TEST' : r.practice ? 'AI 陪练 大肥鱼' : r.status === 'idle' ? '等待加入' : '游戏进行中'
         )
       );
       card.append(avatars);
@@ -994,7 +994,7 @@
       ['你的 IP', room.youIp || '—'],
       ['房主', room.players.find((p) => p.host) ? room.players.find((p) => p.host).name : '—'],
     ];
-    if (room.practice) settings.push(['陪练', 'AI NEURO（不计胜负）']);
+    if (room.practice) settings.push(['陪练', 'AI 大肥鱼（不计胜负）']);
     if (room.melee) settings.push(['AI', String(room.melee.botCount)], ['阵营', room.melee.factions ? room.melee.factions + ' 阵营' : '不组阵营']);
     const frag = document.createDocumentFragment();
     for (const [k, v] of settings) {
@@ -1006,7 +1006,7 @@
 
     els.roomTips.textContent =
       room.practice
-        ? '无尽模式 + AI 陪练：NEURO 在旁边同步敲同一份代码，不参与胜负；每轮结束 5 秒后自动下一轮。'
+        ? '无尽模式 + AI 陪练：大肥鱼 在旁边同步敲同一份代码，不参与胜负；每轮结束 5 秒后自动下一轮。'
         : room.mode === 'melee'
           ? 'Hacknet 混战（测试）：AI 会删除日志和你的数据；玩家复活时间减半；惩罚期间 IP 追踪持续报警最近断开的人机。阵营与 AI 数量需在开始前设置。'
           : room.mode === 'race'
@@ -1014,7 +1014,7 @@
             : room.mode === 'timedrace'
               ? '限时竞速：3 分钟倒计时，仅建议资深玩家和熟练盲打的人尝试；普通玩家建议无尽模式。'
               : room.mode === 'racebot'
-                ? '竞速人机：3 分钟限时，1v1 对战 NEURO；AI 会随机停顿、打错再修正，先打完者获胜。'
+                ? '竞速人机：3 分钟限时，1v1 对战 大肥鱼；AI 会随机停顿、打错再修正，先打完者获胜。'
                 : room.mode === 'bot'
                   ? '攻防人机：1v1 Hacknet 渗透。输入 help 查看指令，扫描、破解端口、porthack、下载文件抢分。'
                   : '没有血条：scan 找节点 → probe 看端口 → 破解 → porthack → download 抢分；3 分钟结束按积分排名。';

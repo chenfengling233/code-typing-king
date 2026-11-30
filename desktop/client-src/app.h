@@ -9,7 +9,7 @@
 
 namespace cr {
 
-enum class Screen { Lang, Menu, Race, Hack, Results, RaceMenu, Options, Melee, Setup, LobbyConnect, Lobby, Room };
+enum class Screen { Lang, Theme, Menu, Race, Hack, Results, RaceMenu, Options, Melee, Setup, LobbyConnect, Lobby, Room };
 
 struct RoomInfo {
     int id = 0;
@@ -141,6 +141,10 @@ private:
 
     void drawMenu();
     void drawLang();
+    void drawTheme();
+    void drawCursor();
+    D2D1_COLOR_F themeBg() const;
+    D2D1_COLOR_F themeAccent() const;
     void drawRaceMenu();
     void drawOptions();
     void drawMelee();
@@ -158,6 +162,7 @@ private:
 
     void menuClick(float x, float y);
     void langClick(float x, float y);
+    void themeClick(float x, float y);
     void raceMenuClick(float x, float y);
     void optionsClick(float x, float y);
     void meleeClick(float x, float y);
@@ -186,6 +191,10 @@ private:
     NetClient lobbyNet_;
     Screen screen_ = Screen::Menu;
     int uiLang_ = 0;
+    int theme_ = 0;
+    int cursor_ = 0;
+    float bgRects_[4][4] = {};
+    float btnTheme_[4] = {0, 0, 0, 0};
     float uiLangRects_[6][4] = {};
     float btnLang_[4] = {0, 0, 0, 0};
     bool running_ = true;

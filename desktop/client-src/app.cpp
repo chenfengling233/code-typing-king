@@ -177,12 +177,20 @@ bool App::init(HWND hwnd) {
         } else {
             screen_ = Screen::Lang;
         }
+        std::ifstream tf("theme.txt");
+        int th = 0, cu = 0;
+        if (tf >> th >> cu) {
+            theme_ = std::max(0, std::min(3, th));
+            cursor_ = std::max(0, std::min(2, cu));
+        }
     }
+    ShowCursor(FALSE);
     startServerIfNeeded();
     return true;
 }
 
 void App::shutdown() {
+    ShowCursor(TRUE);
     if (serverStarted_) stopServer();
     if (lobbyServerStarted_ && lobbyPi_.hProcess) {
         TerminateProcess(lobbyPi_.hProcess, 0);
@@ -445,7 +453,10 @@ void App::frame() {
     }
 
     r_.begin();
-    r_.clear(BG);
+    r_.clear(themeBg());
+    D2D1_COLOR_F tint = themeAccent();
+    tint.a = 0.03f;
+    r_.fillRect(0, 0, r_.width(), r_.height(), tint);
 
     // Faint grid.
     for (float x = 0; x < r_.width(); x += 48)
@@ -455,6 +466,7 @@ void App::frame() {
 
     switch (screen_) {
         case Screen::Lang: drawLang(); break;
+        case Screen::Theme: drawTheme(); break;
         case Screen::Menu: drawMenu(); break;
         case Screen::RaceMenu: drawRaceMenu(); break;
         case Screen::Options: drawOptions(); break;
@@ -594,7 +606,7 @@ void App::handleLine(const std::string& line) {
         result_.score = I(p[1]);
         result_.botScore = I(p[2]);
         result_.reason = W(p[3]);
-        result_.winner = result_.score >= result_.botScore ? L"你" : L"NEURO";
+        result_.winner = result_.score >= result_.botScore ? L"你" : L"大肥鱼";
         screen_ = Screen::Results;
     } else if (t == "MENU") {
         screen_ = Screen::Menu;
@@ -771,6 +783,7 @@ void App::onMouseDown(float x, float y) {
         return;
     }
     if (screen_ == Screen::Lang) { langClick(x, y); return; }
+    if (screen_ == Screen::Theme) { themeClick(x, y); return; }
     if (x >= musicButton_[0] && x <= musicButton_[0] + musicButton_[2] &&
         y >= musicButton_[1] && y <= musicButton_[1] + musicButton_[3]) {
         if (music_.active()) music_.toggle();
@@ -908,12 +921,13 @@ void App::drawMusic() {
     if (label.size() > 22) label = label.substr(0, 21) + L"…";
     r_.text(label, musicButton_[0], 20, 190, 32, r_.tiny(), music_.active() ? LIME : MUTED,
             DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
+    drawCursor();
 }
 
 void App::drawHeader(const std::wstring& section, const std::wstring& badge) {
     float w = r_.width();
     r_.text(L"代码打字王", 28, 16, 260, 44, r_.h2(), CYAN);
-    r_.text(L"DESKTOP DX", 28 + 160, 24, 200, 30, r_.tiny(), DIM);
+    r_.text(L"DESKTOP", 28 + 160, 24, 200, 30, r_.tiny(), DIM);
     r_.text(section, 28, 56, w - 360, 30, r_.small(), MUTED);
     r_.roundRect(w - 190, 20, 160, 32, 8, C(0.06f, 0.10f, 0.16f), LINE);
     r_.text(badge, w - 185, 22, 150, 28, r_.tiny(), CYAN, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
@@ -1169,7 +1183,7 @@ void App::drawRoom() {
            : roomMode_ == "timed" ? L"限时竞速：3 分钟倒计时。"
            : roomMode_ == "hack" ? L"Hacknet 攻防：scan / probe / crack / porthack。"
            : roomMode_ == "melee" ? L"Hacknet 混战：多玩家并行渗透，默认 3 AI。"
-           : L"竞速人机：与 NEURO 同场，先完成者获胜。",
+           : L"竞速人机：与 大肥鱼 同场，先完成者获胜。",
            rx + 24, ly + 204, rw - 48, 80, r_.small(), MUTED);
 
     if (roomMode_ == "melee") {
@@ -1222,6 +1236,87 @@ void App::roomClick(float x, float y) {
     }
 }
 
+D2D1_COLOR_F App::themeBg() const {
+    switch (theme_) {
+        case 1: return C(0.035f, 0.020f, 0.055f);
+        case 2: return C(0.020f, 0.045f, 0.030f);
+        case 3: return C(0.055f, 0.040f, 0.020f);
+        default: return C(0.020f, 0.030f, 0.050f);
+    }
+}
+
+D2D1_COLOR_F App::themeAccent() const {
+    switch (theme_) {
+        case 1: return PINK;
+        case 2: return LIME;
+        case 3: return AMBER;
+        default: return CYAN;
+    }
+}
+
+void App::drawCursor() {
+    if (mouseX_ < 0 || mouseY_ < 0 || mouseX_ > r_.width() || mouseY_ > r_.height()) return;
+    D2D1_COLOR_F c = themeAccent();
+    if (cursor_ == 0) {
+        r_.roundRect(mouseX_ - 4, mouseY_ - 4, 8, 8, 4, c, TEXT);
+    } else if (cursor_ == 1) {
+        r_.fillRect(mouseX_ - 8, mouseY_ - 1, 16, 2, c);
+        r_.fillRect(mouseX_ - 1, mouseY_ - 8, 2, 16, c);
+    } else {
+        r_.roundRect(mouseX_ - 8, mouseY_ - 4, 14, 8, 4, c, TEXT);
+        r_.fillRect(mouseX_ + 6, mouseY_ - 5, 6, 3, c);
+        r_.fillRect(mouseX_ + 6, mouseY_ + 2, 6, 3, c);
+    }
+}
+
+void App::drawTheme() {
+    float w = r_.width();
+    r_.text(L"外观 / APPEARANCE", 60, 64, w - 120, 52, r_.h1(), TEXT);
+    r_.text(L"迷你自定义：背景、界面强调色、软件内鼠标指针", 62, 126, w - 124, 28, r_.small(), MUTED);
+    const wchar_t* names[4] = {L"深海蓝", L"暗紫", L"墨绿", L"暖棕"};
+    D2D1_COLOR_F colors[4] = {C(0.02f, 0.03f, 0.05f), C(0.035f, 0.02f, 0.055f),
+                              C(0.02f, 0.045f, 0.03f), C(0.055f, 0.04f, 0.02f)};
+    for (int i = 0; i < 4; i++) {
+        float x = 60 + i * 180, y = 200;
+        bgRects_[i][0] = x; bgRects_[i][1] = y; bgRects_[i][2] = 150; bgRects_[i][3] = 82;
+        r_.roundRect(x, y, 150, 82, 10, colors[i], theme_ == i ? themeAccent() : LINE);
+        r_.text(names[i], x, y, 150, 82, r_.small(), TEXT,
+                DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
+    }
+    r_.text(L"鼠标指针", 60, 320, 200, 28, r_.ui(), CYAN);
+    const wchar_t* cursors[3] = {L"圆点", L"十字", L"大肥鱼"};
+    for (int i = 0; i < 3; i++) {
+        float x = 60 + i * 180, y = 356;
+        r_.roundRect(x, y, 150, 46, 9, cursor_ == i ? C(0.08f, 0.13f, 0.20f) : PANEL2,
+                     cursor_ == i ? themeAccent() : LINE);
+        r_.text(cursors[i], x, y, 150, 46, r_.small(), cursor_ == i ? themeAccent() : TEXT,
+                DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
+    }
+    r_.text(L"指针绘制在音乐播放器代码内；设置会保存到 theme.txt。", 60, 430, w - 120, 26, r_.tiny(), DIM);
+    r_.text(L"ESC 返回", 60, 470, 200, 24, r_.tiny(), DIM);
+}
+
+void App::themeClick(float x, float y) {
+    for (int i = 0; i < 4; i++) {
+        if (x >= bgRects_[i][0] && x <= bgRects_[i][0] + bgRects_[i][2] &&
+            y >= bgRects_[i][1] && y <= bgRects_[i][1] + bgRects_[i][3]) {
+            theme_ = i;
+            std::ofstream f("theme.txt");
+            f << theme_ << " " << cursor_;
+            return;
+        }
+    }
+    for (int i = 0; i < 3; i++) {
+        float bx = 60 + i * 180, by = 356;
+        if (x >= bx && x <= bx + 150 && y >= by && y <= by + 46) {
+            cursor_ = i;
+            std::ofstream f("theme.txt");
+            f << theme_ << " " << cursor_;
+            return;
+        }
+    }
+}
+
 void App::drawLang() {
     float w = r_.width();
     r_.text(L"Choose UI language", 60, 70, w - 120, 56, r_.h1(), TEXT);
@@ -1239,10 +1334,19 @@ void App::drawLang() {
         r_.text(names[i], x, y, cw, ch, r_.h2(), hover ? CYAN : TEXT,
                 DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
     }
-    r_.text(L"选择后保存在本机，可在主界面 ⚙ 设置中再次修改。", 60, 560, w - 120, 28, r_.tiny(), DIM);
+    r_.text(L"选择后保存在本机，可在主界面 ⚙ 设置中再次修改。", 60, 580, w - 120, 28, r_.tiny(), DIM);
+    btnTheme_[0] = 60; btnTheme_[1] = 510; btnTheme_[2] = 260; btnTheme_[3] = 44;
+    r_.roundRect(btnTheme_[0], btnTheme_[1], 260, 44, 9, PANEL2, LINE);
+    r_.text(L"外观 / 自定义背景与指针", btnTheme_[0], btnTheme_[1], 260, 44, r_.small(), TEXT,
+            DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
 }
 
 void App::langClick(float x, float y) {
+    if (x >= btnTheme_[0] && x <= btnTheme_[0] + btnTheme_[2] &&
+        y >= btnTheme_[1] && y <= btnTheme_[1] + btnTheme_[3]) {
+        screen_ = Screen::Theme;
+        return;
+    }
     for (int i = 0; i < 6; i++) {
         if (x >= uiLangRects_[i][0] && x <= uiLangRects_[i][0] + uiLangRects_[i][2] &&
             y >= uiLangRects_[i][1] && y <= uiLangRects_[i][1] + uiLangRects_[i][3]) {
@@ -1265,9 +1369,9 @@ void App::drawMenu() {
     };
     r_.text(T(L"代码打字王", L"Code Typing King", L"コードタイピング王", L"코드 타이핑 왕", L"Code Typing King", L"Code Typing King"),
             60, 48, w - 120, 64, r_.h1(), TEXT);
-    r_.text(T(L"Hacknet 联机 · 代码打字竞速 · C++ Direct2D", L"Hacknet LAN · typing races · C++ Direct2D",
-              L"Hacknet 対戦 · タイピングレース · C++ Direct2D", L"Hacknet 대전 · 타자 경주 · C++ Direct2D",
-              L"Hacknet LAN · carreras de mecanografía · C++ Direct2D", L"Hacknet LAN · courses de frappe · C++ Direct2D"),
+    r_.text(T(L"Hacknet 联机 · 代码打字竞速", L"Hacknet LAN · typing races",
+              L"Hacknet 対戦 · タイピングレース", L"Hacknet 대전 · 타자 경주",
+              L"Hacknet LAN · carreras de mecanografía", L"Hacknet LAN · courses de frappe"),
             62, 112, w - 120, 30, r_.small(), CYAN);
     r_.text(T(L"选择模式", L"Challenges", L"チャレンジ", L"챌린지", L"Desafíos", L"Défis"),
             60, 168, 300, 36, r_.h2(), TEXT);
@@ -1350,7 +1454,7 @@ void App::drawRaceMenu() {
     Def defs[] = {
         {"endless", L"无尽竞速", L"无总时长，完成即休息", CYAN},
         {"timed", L"限时竞速", L"3 分钟倒计时", AMBER},
-        {"racebot", L"竞速人机", L"1v1 NEURO，真人节奏与失误", PURPLE},
+        {"racebot", L"竞速人机", L"1v1 大肥鱼，真人节奏与失误", PURPLE},
         {"practice", L"AI 陪练", L"同步敲代码，不计胜负", LIME},
     };
     cards_.clear();
@@ -1488,7 +1592,7 @@ void App::drawSetup() {
         setupPractice_ ? L"无尽竞速 · AI 陪练" : L"无尽竞速";
     std::wstring tip;
     if (setupMode_ == "endless" && setupPractice_) {
-        tip = L"无尽模式 + AI 陪练：NEURO 在旁边同步敲同一份代码，不参与胜负；每轮结束 5 秒后自动下一轮。";
+        tip = L"无尽模式 + AI 陪练：大肥鱼 在旁边同步敲同一份代码，不参与胜负；每轮结束 5 秒后自动下一轮。";
     } else if (setupMode_ == "melee") {
         tip = L"Hacknet 混战（测试）：AI 会删除日志和你的数据；玩家复活时间减半；惩罚期间 IP 追踪持续报警最近断开的人机。阵营与 AI 数量需在开始前设置。";
     } else if (setupMode_ == "endless") {
@@ -1496,7 +1600,7 @@ void App::drawSetup() {
     } else if (setupMode_ == "timed") {
         tip = L"限时竞速：3 分钟倒计时，仅建议资深玩家和熟练盲打的人尝试；普通玩家建议无尽模式。";
     } else if (setupMode_ == "racebot") {
-        tip = L"竞速人机：3 分钟限时，1v1 对战 NEURO；AI 会随机停顿、打错再修正，先打完者获胜。";
+        tip = L"竞速人机：3 分钟限时，1v1 对战 大肥鱼；AI 会随机停顿、打错再修正，先打完者获胜。";
     } else if (setupMode_ == "hack") {
         tip = L"攻防人机：1v1 Hacknet 渗透。输入 help 查看指令，扫描、破解端口、porthack、下载文件抢分。";
     } else {
@@ -1745,7 +1849,7 @@ void App::drawRace() {
     } else if (race_.mode == "racebot" || race_.mode == "practice") {
         float ax = w - 430, ay = 112;
         r_.roundRect(ax, ay, 370, 60, 10, PANEL, LINE);
-        r_.text(L"NEURO", ax + 18, ay + 8, 120, 24, r_.small(), TEXT);
+        r_.text(L"大肥鱼", ax + 18, ay + 8, 120, 24, r_.small(), TEXT);
         r_.text(L"AI", ax + 90, ay + 9, 40, 22, r_.tiny(), PINK);
         r_.text(fmtInt(race_.aiWpm) + L" WPM", ax + 250, ay + 9, 100, 22, r_.tiny(), MUTED,
                 DWRITE_TEXT_ALIGNMENT_TRAILING);
@@ -1967,7 +2071,7 @@ void App::drawResults() {
     r_.text(result_.winner.empty() ? L"本局结束" : result_.winner + L" 获胜", 0, 182, w, 64, r_.h1(), TEXT,
             DWRITE_TEXT_ALIGNMENT_CENTER);
     if (result_.hack) {
-        r_.text(L"你的分数 " + fmtInt(result_.score) + L" · NEURO " + fmtInt(result_.botScore),
+        r_.text(L"你的分数 " + fmtInt(result_.score) + L" · 大肥鱼 " + fmtInt(result_.botScore),
                 0, 266, w, 30, r_.small(), MUTED, DWRITE_TEXT_ALIGNMENT_CENTER);
     } else {
         r_.text(L"WPM " + fmtInt(result_.wpm) + L" · 准确率 " + fmtInt(result_.acc) + L"% · 用时 " +

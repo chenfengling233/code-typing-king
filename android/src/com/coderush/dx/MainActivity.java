@@ -262,10 +262,10 @@ public class MainActivity extends Activity {
         col.addView(card("限时竞速", "3 分钟 · 难度 " + diffLabel(), AMBER, new View.OnClickListener() {
             @Override public void onClick(View v) { startSolo("timed"); }
         }));
-        col.addView(card("竞速人机", "1v1 NEURO · 真人节奏/失误", PINK, new View.OnClickListener() {
+        col.addView(card("竞速人机", "1v1 大肥鱼 · 真人节奏/失误", PINK, new View.OnClickListener() {
             @Override public void onClick(View v) { startSolo("racebot"); }
         }));
-        col.addView(card("AI 陪练", "NEURO 同步敲代码 · 不计胜负", LIME, new View.OnClickListener() {
+        col.addView(card("AI 陪练", "大肥鱼 同步敲代码 · 不计胜负", LIME, new View.OnClickListener() {
             @Override public void onClick(View v) { startSolo("practice"); }
         }));
         col.addView(card("Hacknet 攻防", "scan · probe · analyze · solve · porthack · decypher", PINK,
