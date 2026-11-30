@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- CODE RUSH 单文件版 · 2026-11-30 08:33:54 UTC · 需要主机运行 server.js -->
+<!-- CODE RUSH 单文件版 · 2026-11-30 08:36:01 UTC · 需要主机运行 server.js -->
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
@@ -1365,7 +1365,8 @@ select {
   backdrop-filter: blur(8px);
 }
 .lang-card {
-  width: min(420px, 100%);
+  box-sizing: border-box;
+  width: min(420px, calc(100vw - 36px));
   max-height: 86dvh;
   padding: 20px;
   border: 1px solid var(--line);

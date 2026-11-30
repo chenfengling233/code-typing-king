@@ -1356,7 +1356,8 @@ select {
   backdrop-filter: blur(8px);
 }
 .lang-card {
-  width: min(420px, 100%);
+  box-sizing: border-box;
+  width: min(420px, calc(100vw - 36px));
   max-height: 86dvh;
   padding: 20px;
   border: 1px solid var(--line);
