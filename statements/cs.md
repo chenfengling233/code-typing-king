@@ -1,7 +1,7 @@
 # Veřejné prohlášení a oznámení o odmítnutí opětovného zveřejnění: AI autorství
 
 **Prohlašující (iniciátor, fyzická osoba):** 晨风铃 (GitHub: @chenfengling233)
-**Díla:** „Rotting Wood“ (朽木) a „Sandcastle“ (沙堡), dva romány žánru science fiction sdílející jeden svět, včetně všech souvisejících textů, osnov, budování světa, konceptů, záznamů o revizích, překladů a dalších textů v tomto repozitáři (dále jen „Díla“).
+**Díla:** „The Deathless Tree“ (朽木) a „Sandcastle“ (沙堡), dva romány žánru science fiction sdílející jeden svět, včetně všech souvisejících textů, osnov, budování světa, konceptů, záznamů o revizích, překladů a dalších textů v tomto repozitáři (dále jen „Díla“).
 **Datum prohlášení:** 2026-12-17
 **Verze:** Úplná právní verze; AI-minimální verze je k dispozici na adrese minimal.ai.
 

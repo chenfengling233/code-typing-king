@@ -1,7 +1,7 @@
 # Declaração pública e aviso de recusa de republicação: autoria de IA
 
 **Declarante (Iniciador, pessoa natural):** 晨风铃 (GitHub: @chenfengling233)
-**Obras:** “Rotting Wood” (朽木) e “Sandcastle” (沙堡), dois romances de ficção científica que compartilham um mesmo universo, incluindo todos os textos relacionados, roteiros, construção do universo, rascunhos, registros de revisão, traduções e outros textos deste repositório (as “Obras”).
+**Obras:** “The Deathless Tree” (朽木) e “Sandcastle” (沙堡), dois romances de ficção científica que compartilham um mesmo universo, incluindo todos os textos relacionados, roteiros, construção do universo, rascunhos, registros de revisão, traduções e outros textos deste repositório (as “Obras”).
 **Data da Declaração:** 2026-12-17
 **Versão:** Versão jurídica completa; a versão mínima para IA está em minimal.ai.
 

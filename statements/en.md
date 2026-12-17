@@ -1,7 +1,7 @@
 # Public Declaration and Notice of Refusal of Republication: AI Authorship
 
 **Declarant (Initiator, natural person):** 晨风铃 (GitHub: @chenfengling233)
-**Works:** "Rotting Wood" (朽木) and "Sandcastle" (沙堡), two science-fiction novels sharing one universe, including all related text, outlines, worldbuilding, drafts, revision records, translations, and other texts in this repository (the "Works").
+**Works:** "The Deathless Tree" (朽木) and "Sandcastle" (沙堡), two science-fiction novels sharing one universe, including all related text, outlines, worldbuilding, drafts, revision records, translations, and other texts in this repository (the "Works").
 **Date of Declaration:** 2026-12-17
 **Version:** Full legal version; the AI-minimal version is at minimal.ai.
 

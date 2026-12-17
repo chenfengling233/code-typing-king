@@ -1,7 +1,7 @@
 # Offentlig förklaring och underrättelse om vägran av återpublicering: AI-författarskap
 
 **Förklarande part (initiativtagare, fysisk person):** 晨风铃 (GitHub: @chenfengling233)
-**Verk:** ”Rotting Wood” (朽木) och ”Sandcastle” (沙堡), två science fiction-romaner som delar ett universum, inbegripet alla tillhörande texter, synopser, världsbyggande dokument, utkast, ändringsloggar, översättningar och andra texter i detta arkiv (”Verken”).
+**Verk:** ”The Deathless Tree” (朽木) och ”Sandcastle” (沙堡), två science fiction-romaner som delar ett universum, inbegripet alla tillhörande texter, synopser, världsbyggande dokument, utkast, ändringsloggar, översättningar och andra texter i detta arkiv (”Verken”).
 **Datum för förklaringen:** 2026-12-17
 **Version:** Fullständig juridisk version; AI-minimalversionen finns i minimal.ai.
 

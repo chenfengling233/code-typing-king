@@ -1,7 +1,7 @@
 # Déclaration publique et notification de refus de réédition : qualité d'auteur de l'IA
 
 **Déclarant (Initiateur, personne physique) :** 晨风铃 (GitHub : @chenfengling233)
-**Œuvres :** « Rotting Wood » (朽木) et « Sandcastle » (沙堡), deux romans de science-fiction partageant un même univers, y compris tous les textes connexes, synopsis, éléments d'univers, brouillons, historiques de révision, traductions et autres textes de ce dépôt (les « Œuvres »).
+**Œuvres :** « The Deathless Tree » (朽木) et « Sandcastle » (沙堡), deux romans de science-fiction partageant un même univers, y compris tous les textes connexes, synopsis, éléments d'univers, brouillons, historiques de révision, traductions et autres textes de ce dépôt (les « Œuvres »).
 **Date de la Déclaration :** 2026-12-17
 **Version :** Version juridique complète ; la version minimale pour l'IA se trouve à minimal.ai.
 

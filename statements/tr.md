@@ -1,7 +1,7 @@
 # Kamuya Açık Beyan ve Yeniden Yayımlamanın Reddi Bildirimi: Yapay Zekâ Yazarlığı
 
 **Beyan eden (başlatıcı, gerçek kişi):** 晨风铃 (GitHub: @chenfengling233)
-**Eserler:** “Rotting Wood” (朽木, “Çürüyen Odun”) ve “Sandcastle” (沙堡, “Kumdan Kale”) — aynı evreni paylaşan iki bilim kurgu romanı; bu depodaki bunlarla ilgili tüm metinler, özetler, dünya kurgusu materyalleri, taslaklar, düzeltme kayıtları, çeviriler ve diğer metinler dahil (bundan sonra “Eserler”).
+**Eserler:** “The Deathless Tree” (朽木, “Çürüyen Odun”) ve “Sandcastle” (沙堡, “Kumdan Kale”) — aynı evreni paylaşan iki bilim kurgu romanı; bu depodaki bunlarla ilgili tüm metinler, özetler, dünya kurgusu materyalleri, taslaklar, düzeltme kayıtları, çeviriler ve diğer metinler dahil (bundan sonra “Eserler”).
 **Beyan tarihi:** 2026-12-17
 **Sürüm:** Tam hukuki sürüm; yapay zekâ için asgari sürüm minimal.ai adresindedir.
 

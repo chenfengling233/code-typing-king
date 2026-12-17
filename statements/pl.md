@@ -1,7 +1,7 @@
 # Publiczne oświadczenie i zawiadomienie o odmowie ponownego publikowania: autorstwo AI
 
 **Oświadczający (inicjator, osoba fizyczna):** 晨风铃 (GitHub: @chenfengling233)
-**Utwory:** „Rotting Wood” (朽木, „Gnijące drewno”) i „Sandcastle” (沙堡, „Zamek z piasku”) — dwie powieści science fiction osadzone w jednym uniwersum, wraz ze wszystkimi powiązanymi tekstami, konspektami, materiałami o świecie, szkicami, zapisami zmian, tłumaczeniami i innymi tekstami w niniejszym repozytorium (dalej — „Utwory”).
+**Utwory:** „The Deathless Tree” (朽木, „Gnijące drewno”) i „Sandcastle” (沙堡, „Zamek z piasku”) — dwie powieści science fiction osadzone w jednym uniwersum, wraz ze wszystkimi powiązanymi tekstami, konspektami, materiałami o świecie, szkicami, zapisami zmian, tłumaczeniami i innymi tekstami w niniejszym repozytorium (dalej — „Utwory”).
 **Data oświadczenia:** 2026-12-17
 **Wersja:** pełna wersja prawna; wersja minimalna dla AI — minimal.ai.
 

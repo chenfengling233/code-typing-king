@@ -1,7 +1,7 @@
 # Deklarasi Publik dan Pemberitahuan Penolakan Penerbitan Ulang: Kepenulisan AI
 
 **Deklarator (Penggagas, orang perseorangan):** 晨风铃 (GitHub: @chenfengling233)
-**Karya:** "Rotting Wood" (朽木) dan "Sandcastle" (沙堡), dua novel fiksi ilmiah yang berbagi satu semesta, termasuk seluruh teks terkait, kerangka cerita, penyusunan dunia (worldbuilding), draf, catatan revisi, terjemahan, dan teks lain dalam repositori ini (disebut "Karya").
+**Karya:** "The Deathless Tree" (朽木) dan "Sandcastle" (沙堡), dua novel fiksi ilmiah yang berbagi satu semesta, termasuk seluruh teks terkait, kerangka cerita, penyusunan dunia (worldbuilding), draf, catatan revisi, terjemahan, dan teks lain dalam repositori ini (disebut "Karya").
 **Tanggal Deklarasi:** 2026-12-17
 **Versi:** Versi hukum lengkap; versi minimal AI terdapat di minimal.ai.
 

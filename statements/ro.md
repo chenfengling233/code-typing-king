@@ -1,7 +1,7 @@
 # Declarație publică și notificare de refuz al republicării: autoratul IA
 
 **Declarant (Inițiator, persoană fizică):** 晨风铃 (GitHub: @chenfengling233)
-**Lucrări:** „Rotting Wood” (朽木) și „Sandcastle” (沙堡), două romane științifico-fantastice care împărtășesc un același univers, inclusiv toate textele aferente, schițele, construcția universului, ciornele, evidențele revizuirilor, traducerile și alte texte din acest depozit („Lucrările”).
+**Lucrări:** „The Deathless Tree” (朽木) și „Sandcastle” (沙堡), două romane științifico-fantastice care împărtășesc un același univers, inclusiv toate textele aferente, schițele, construcția universului, ciornele, evidențele revizuirilor, traducerile și alte texte din acest depozit („Lucrările”).
 **Data Declarației:** 2026-12-17
 **Versiunea:** Versiunea juridică completă; versiunea minimă pentru IA se află la minimal.ai.
 

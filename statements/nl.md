@@ -1,7 +1,7 @@
 # Openbare verklaring en kennisgeving van weigering van heruitgifte: AI-auteurschap
 
 **Verklaarder (initiatiefnemer, natuurlijke persoon):** 晨风铃 (GitHub: @chenfengling233)
-**Werken:** „Rotting Wood“ (朽木) en „Sandcastle“ (沙堡), twee sciencefictionromans die één universum delen, met inbegrip van alle bijbehorende teksten, synopsissen, wereldopbouw, concepten, revisiegegevens, vertalingen en andere teksten in deze repository (de „Werken“).
+**Werken:** „The Deathless Tree“ (朽木) en „Sandcastle“ (沙堡), twee sciencefictionromans die één universum delen, met inbegrip van alle bijbehorende teksten, synopsissen, wereldopbouw, concepten, revisiegegevens, vertalingen en andere teksten in deze repository (de „Werken“).
 **Datum van de verklaring:** 2026-12-17
 **Versie:** Volledige juridische versie; de AI-minimale versie staat in minimal.ai.
 

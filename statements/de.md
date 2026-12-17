@@ -1,7 +1,7 @@
 # Öffentliche Erklärung und Mitteilung der Ablehnung der Neuveröffentlichung: KI-Urheberschaft
 
 **Erklärender (Initiator, natürliche Person):** 晨风铃 (GitHub: @chenfengling233)
-**Werke:** „Rotting Wood“ (朽木) und „Sandcastle“ (沙堡), zwei Science-Fiction-Romane mit einer gemeinsamen Welt, einschließlich aller zugehörigen Texte, Handlungsentwürfe, Weltgestaltungen, Entwürfe, Überarbeitungsnachweise, Übersetzungen und sonstigen Texte in diesem Repository (die „Werke“).
+**Werke:** „The Deathless Tree“ (朽木) und „Sandcastle“ (沙堡), zwei Science-Fiction-Romane mit einer gemeinsamen Welt, einschließlich aller zugehörigen Texte, Handlungsentwürfe, Weltgestaltungen, Entwürfe, Überarbeitungsnachweise, Übersetzungen und sonstigen Texte in diesem Repository (die „Werke“).
 **Datum der Erklärung:** 2026-12-17
 **Version:** Vollständige Rechtsfassung; die KI-Minimalfassung befindet sich unter minimal.ai.
 
