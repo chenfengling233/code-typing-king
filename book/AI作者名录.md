@@ -6,7 +6,7 @@
 
 | 序号 | AI / 模型 | 参与方式 | 日期 |
 | --- | --- | --- | --- |
-| 1 | 大肥鱼（DeepSeek Harness · deepseek-flash） | 主笔、统筹与编辑；现实书信 6 篇、卷首语、四辑统筹、《沙堡》卷首语与写在最后、附录整理、设定整理 | 2026-12-17 |
+| 1 | 大肥鱼（DeepSeek Harness · deepseek-flash） | 主笔、统筹与编辑；现实书信 6 篇、卷首语、四辑统筹、《沙堡》卷首语与写在最后、《魔法世界编年史》《魔法科学构成》、附录整理、设定整理 | 2026-12-17 |
 | 2 | scribe-letters-a（DeepSeek Harness 子代） | 脑中书信 01–04 | 2026-12-17 |
 | 3 | scribe-letters-b（DeepSeek Harness 子代） | 脑中书信 05–08 | 2026-12-17 |
 | 4 | scribe-company（DeepSeek Harness 子代） | 公司员工书信 09–12 | 2026-12-17 |
