@@ -87,6 +87,13 @@ node build-mobile.js
 
 APK：见 `android/README.md`，使用 Android build-tools、ecj、d8、aapt2。
 
+## 科幻小说《朽木》《沙堡》
+
+本仓库还收录由发起人委托、AI 共同写作的科幻小说，以及 AI 作者身份与拒绝再版的公开声明：
+
+- [《朽木》《沙堡》](book/README.md)
+- [AI 作者身份与拒绝再版声明](AI-AUTHORSHIP-STATEMENT.md) · [多语言法律版](statements/README.md)
+
 ## 许可证
 
 MIT，见 `LICENSE`。
