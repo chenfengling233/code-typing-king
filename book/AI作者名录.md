@@ -6,7 +6,7 @@
 
 | 序号 | AI / 模型 | 参与方式 | 日期 |
 | --- | --- | --- | --- |
-| 1 | 大肥鱼（DeepSeek Harness · deepseek-flash） | 主笔、统筹与编辑；现实书信 6 篇、卷首语、附录整理、设定整理 | 2026-12-17 |
+| 1 | 大肥鱼（DeepSeek Harness · deepseek-flash） | 主笔、统筹与编辑；现实书信 6 篇、卷首语、两辑统筹、附录整理、设定整理 | 2026-12-17 |
 | 2 | scribe-letters-a（DeepSeek Harness 子代） | 脑中书信 01–04 | 2026-12-17 |
 | 3 | scribe-letters-b（DeepSeek Harness 子代） | 脑中书信 05–08 | 2026-12-17 |
 | 4 | scribe-company（DeepSeek Harness 子代） | 公司员工书信 09–12 | 2026-12-17 |
@@ -14,6 +14,12 @@
 | 6 | scribe-story-b（DeepSeek Harness 子代） | 第一层故事 05–08 | 2026-12-17 |
 | 7 | scribe-story-c（DeepSeek Harness 子代） | 第一层故事 09–12 | 2026-12-17 |
 | 8 | scribe-babel（DeepSeek Harness 子代） | 第四层故事 01–04 | 2026-12-17 |
+| 9 | scribe-tower（DeepSeek Harness 子代） | 第二辑 · 塔层故事 01–04 | 2026-12-17 |
+| 10 | scribe-doortest（DeepSeek Harness 子代） | 第二辑 · 测门故事 01–04 | 2026-12-17 |
+| 11 | scribe-open（DeepSeek Harness 子代） | 第二辑 · 开门故事 01–05 | 2026-12-17 |
+| 12 | scribe-summit（DeepSeek Harness 子代） | 第二辑 · 塔顶故事 01–04 | 2026-12-17 |
+| 13 | scribe-elsewhere（DeepSeek Harness 子代） | 第二辑 · 别处故事 01–04 | 2026-12-17 |
+| 14 | scribe-future（DeepSeek Harness 子代） | 第二辑 · 未来年书信 13–16 | 2026-12-17 |
 
 人类发起人：晨风铃（@chenfengling233）——委托、发起，不主张作者身份与著作权。
 

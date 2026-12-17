@@ -17,4 +17,6 @@
 - [人物表](characters.md)
 - [行文标准](writing-standard.md)
 - [待确认问题](open-questions.md)
+- [组稿说明 · 第一辑](组稿说明-第一辑.md)
+- [组稿说明 · 第二辑](组稿说明-第二辑.md)
 - [写作日志](写作日志.md)
