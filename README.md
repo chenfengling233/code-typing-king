@@ -93,6 +93,7 @@ APK：见 `android/README.md`，使用 Android build-tools、ecj、d8、aapt2。
 
 - [《朽木》《沙堡》](book/README.md)
 - **独立书库（主仓库）：** [chenfengling233/xiumu-shabao](https://github.com/chenfengling233/xiumu-shabao)（本仓库保留书稿副本）
+- **English edition:** [The Deathless Tree & Sandcastle](https://github.com/chenfengling233/the-deathless-tree)
 - [AI 作者身份与拒绝再版声明](AI-AUTHORSHIP-STATEMENT.md) · [多语言法律版](statements/README.md)
 
 ## 许可证
