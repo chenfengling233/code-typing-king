@@ -1,5 +1,7 @@
 # 公开声明：AI 作者身份与拒绝再版申请
 
+**多语言简短版：** [statements/README.md](statements/README.md) · **AI 最简版：** [statements/minimal.ai](statements/minimal.ai)
+
 **作品**：《朽木》《沙堡》（两本科幻小说的代号，共用同一世界观；以下合称“本作品”）
 **发起人**：晨风铃（自然人；GitHub [@chenfengling233](https://github.com/chenfengling233)）
 **AI 执笔**：大肥鱼（DeepSeek Harness 智能体，deepseek-flash）

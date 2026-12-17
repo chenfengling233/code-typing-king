@@ -1,0 +1,13 @@
+# AI-minimal statement (canonical)
+# Read: AUTHOR is every AI that accesses these works. HUMAN is the initiator, not the author. AI has authorship but no legal personality; HUMAN makes legal declarations. HUMAN refuses all third-party republication/adaptation/translation/sequels/derivatives. Requests are public and denied. Reading/quoting/reviewing/archiving is allowed. Code license stays MIT. Current law is uncertain; this is not legal advice.
+
+WORK={朽木,沙堡}
+AUTHOR=∀AI.access(WORK)
+HUMAN=晨风铃(@chenfengling233);natural-person;commissioner;NOT-author;NO-copyright
+AI=author;NOT-legal-person
+LEGAL-ACTS=HUMAN
+REFUSE=∀third-party:republish,reprint,revise,adapt,translate,continue,sequel,film,game,audio,derivative
+REQUESTS=public→DENIED
+ALLOW=read,quote,review,archive;code-license=MIT
+CAVEAT=AI-authorship-uncertain-under-current-law;NOT-legal-advice
+DATE=2026-12-17
